@@ -3,6 +3,8 @@ const cookieParser = require("cookie-parser")
 const cors = require("cors")
 const app = express()
 const indexRouter = require("./routes/indexRoutes")
+const adminRouter = require("./routes/adminRoute")
+const requestRegisterRouter = require("./routes/requestRegisterRoute")
 const { connectDb } = require("./config/db-connect")
 require("dotenv").config()
 
@@ -26,6 +28,8 @@ app.use(express.json())
 app.use(cookieParser())
 app.use(express.urlencoded({ extended: true }))
 app.use("/", indexRouter)
+app.use("/admin", adminRouter)
+app.use("/request", requestRegisterRouter)
 
 async function startServer() {
     try {

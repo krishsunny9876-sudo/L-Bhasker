@@ -55,11 +55,68 @@ export function useApi() {
         }
     }
 
+    async function checkdevAdmin() {
+        try {
+            setLoading(true)
+            const response = await api.get("/admin/checkDev");
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function registerAdmin(obj) {
+        try {
+            setLoading(true)
+            const response = await api.post("/admin/addAdmin",
+                obj
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function getAllRegRequest() {
+        try {
+            setLoading(true)
+            const response = await api.get("/request/allRequest");
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function addUser(obj) {
+        try {
+            setLoading(true)
+            const response = await api.post("/admin/addUser",
+                obj
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
     return {
         loading,
         globalAuth,
         loginUser,
         registerUser,
-        logoutUser
+        logoutUser,
+        checkdevAdmin,
+        registerAdmin,
+        getAllRegRequest,
+        registerAdmin,
+        addUser
     }
 }

@@ -6,10 +6,11 @@ import MessageShow from "../utils/MessageShow"
 import { useRef } from "react"
 import { LuEye, LuEyeOff } from "react-icons/lu";
 import { useEffect } from "react"
+import BlockTop from "../utils/BlockTop"
 
 export default function Logins() {
 
-  const { setUserCurrent, userCurrent, loginUser, loading } = useGlobal()
+  const { setUserCurrent, userCurrent, loading, loginUser } = useGlobal()
   const [tempData, setTempData] = useState({
     password: '',
     email: ''
@@ -40,14 +41,14 @@ export default function Logins() {
 
   useEffect(() => {
     if (userCurrent) {
-      navigate('/news')
+      navigate('/media')
     }
   }, [userCurrent])
 
   return (
     <>
+      <BlockTop enable={loading} />
       <MessageShow show={showMessage} setBack={setShowMessage} message={message.current} color="red" />
-      <MessageShow instant={loading} message="Logging in..." />
       <div className="w-full h-full flex flex-col justify-center items-center gap-5 mt-2">
         <div className=" bg-cyan-200 p-5 w-fit border-20 border-green-200 rounded-md outline-2 outline-black">
           <h2 className="text-zinc-700 font-bold text-[20px] text-center mb-3">Login Account</h2>

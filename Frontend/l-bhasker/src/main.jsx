@@ -7,6 +7,10 @@ import Register from './Components/auth/Register.jsx'
 import AuthCheck from './Components/auth/AuthCheck.jsx'
 import NewsPage from './Components/authedPage/NewsPage.jsx'
 import CommunityPage from './Components/authedPage/CommunityPage.jsx'
+import NotFound from './Components/NotFound.jsx'
+import AddAdmin from './Components/admin/AddAdmin.jsx'
+import RegRequest from './Components/admin/RegRequest.jsx'
+import Media from './Components/authedPage/Media.jsx'
 
 const router = createBrowserRouter([
   {
@@ -26,15 +30,33 @@ const router = createBrowserRouter([
         element: <Register />
       },
       {
+        path: 'addAdmin',
+        element: <AddAdmin />
+      },
+      {
+        path: '*',
+        element: <NotFound />
+      },
+      {
         element: <AuthCheck />,
         children: [
           {
-            path: 'news',
-            element: <NewsPage />
+            path: 'media',
+            element: <Media />,
+            children: [
+              {
+                path: '',
+                element: <NewsPage />
+              },
+              {
+                path: 'community',
+                element: <CommunityPage />
+              }
+            ]
           },
           {
-            path: 'community',
-            element: <CommunityPage />
+            path: 'regRequest',
+            element: <RegRequest />
           }
         ]
       }

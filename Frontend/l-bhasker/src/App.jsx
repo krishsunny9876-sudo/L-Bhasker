@@ -9,13 +9,18 @@ import Navbar from "./Components/Navbar"
 function App() {
   const [userCurrent, setUserCurrent] = useState(null)
   const [mainLoading, setMainLoading] = useState(false)
+  const [devPhase, setDevPhase] = useState(false)
 
   const {
     loading,
     globalAuth,
     loginUser,
     registerUser,
-    logoutUser
+    logoutUser,
+    checkdevAdmin,
+    registerAdmin,
+    getAllRegRequest,
+    addUser
   } = useApi()
 
   async function getGlobalAuth() {
@@ -30,8 +35,18 @@ function App() {
     }
   }
 
+  async function devPhaseSetting() {
+    try {
+      let data = await checkdevAdmin()
+      setDevPhase(data)
+    } catch (err) {
+      setDevPhase(false)
+    }
+  }
+
   useEffect(() => {
     getGlobalAuth()
+    devPhaseSetting()
   }, [])
 
   return (
@@ -41,7 +56,11 @@ function App() {
       setUserCurrent,
       loginUser,
       registerUser,
-      logoutUser
+      logoutUser,
+      devPhase,
+      registerAdmin,
+      getAllRegRequest,
+      addUser
     }}>
       {mainLoading ? <MainLoading /> :
         <>

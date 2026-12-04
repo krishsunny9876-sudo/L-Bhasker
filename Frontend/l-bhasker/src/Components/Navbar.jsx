@@ -6,11 +6,13 @@ import {
     FaHouse,
     FaUserPlus,
     FaRightToBracket,
-    FaRightFromBracket,
-    FaFaceLaughSquint
+    FaRightFromBracket
 } from "react-icons/fa6";
 
-import { LuNewspaper } from "react-icons/lu";
+import {
+    LuClipboardList,
+    LuRss
+} from "react-icons/lu";
 import MessageShow from './utils/MessageShow';
 import { useState } from 'react';
 import Buttons from './utils/Buttons';
@@ -50,7 +52,7 @@ export default function Navbar() {
             <div>
                 <MessageShow instant={loading} message='Please wait...' />
                 <MessageShow show={showMessage} setBack={setShowMessage} message='Something went wrong!' />
-                <div className="navbar w-[100vw] border-0 border-b-6 border-black flex items-center justify-between">
+                <div className="navbar w-[100vw] border-0 border-b-6 border-black flex items-center justify-between flex-wrap">
                     <img src={image} alt="navbar-Image" className='w-[450px]' />
                     <div className={`flex justify-around items-center ${!userCurrent ? 'w-[450px]' : 'w-[550px]'} text-[20px]`}>
                         <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={''} end>
@@ -63,10 +65,10 @@ export default function Navbar() {
                                     <FaRightToBracket size={20} /> Login</NavLink>
                             </> :
                             <>
-                                <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={'news'} >
-                                    <LuNewspaper size={20} /> News</NavLink>
-                                <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={'community'} >
-                                    <FaFaceLaughSquint size={20} /> Community</NavLink>
+                                {userCurrent.role === 'admin' && <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={'regRequest'} >
+                                    <LuClipboardList size={20} /> Requests</NavLink>}
+                                <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={'media'} >
+                                    <LuRss size={20} /> Media</NavLink>
                                 <h2 className={`text-red-900 font-bold flex justify-center items-center gap-1 cursor-pointer`} to={'login'}
                                     onClick={() => { setOpenForm(true) }}>
                                     <FaRightFromBracket size={20} /> LogOut</h2>

@@ -6,15 +6,15 @@ const postModel = require("../models/postModel")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const generateToken = require("../utils/tokenGenerate")
+const registerRequest = require("../models/registerRequest")
 
 router.get("/", (req, res) => {
     res.send("Index Router is working!")
 })
 
 router.get("/landing", async (req, res) => {
-    console.log("Entered landing request");
-
     try {
+        const token = req.cookies.token
         if (!token) {
             return res.status(401).json({
                 message: "Authentication required"
@@ -56,7 +56,7 @@ router.get("/landing", async (req, res) => {
 
 router.post("/register", async (req, res) => {
     try {
-        const { username, email, password } = req.body;
+        const { username, email, password, key } = req.body;
 
         const { error } = registerSchema.validate({
             username,
@@ -73,14 +73,14 @@ router.post("/register", async (req, res) => {
         const normalizedUsername = username.trim();
         const normalizedEmail = email.trim().toLowerCase();
 
-        const userExist = await userModel.findOne({
+        const requestExist = await registerRequest.findOne({
             $or: [
                 { username: normalizedUsername },
                 { email: normalizedEmail }
             ]
         });
 
-        if (userExist) {
+        if (requestExist) {
             return res.status(409).json({
                 message: "Username or email already exists!"
             });
@@ -88,25 +88,18 @@ router.post("/register", async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        const userCreated = await userModel.create({
+        const requestCreated = await registerRequest.create({
             username: normalizedUsername,
             email: normalizedEmail,
-            password: hashedPassword
+            password: hashedPassword,
+            key
         });
 
-        const token = generateToken(userCreated)
-        res.cookie("token", token, {
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-            httpOnly: true,
-            secure: true,
-            sameSite: 'none',
-            path: '/'
-        })
-        const { password: _, ...safeUser } = userCreated.toObject();
+        const { password: _, ...safeRequest } = requestCreated.toObject();
 
         return res.status(201).json({
-            message: "User created successfully",
-            data: safeUser
+            message: "Request sent successfully",
+            data: safeRequest
         });
 
     } catch (err) {
