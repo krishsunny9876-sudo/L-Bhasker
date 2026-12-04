@@ -36,7 +36,7 @@ export default function AddAdmin() {
                     email: tempData.email.trim(), password: tempData.password.trim()
                 })
                 setUserCurrent(data)
-                navigate('/news')
+                navigate('/media')
             } catch (err) {
                 setShowMessage(true)
                 message.current = 'Something Went wrong!'
