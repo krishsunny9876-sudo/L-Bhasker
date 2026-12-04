@@ -14,7 +14,7 @@ const { connectDb } = require("./config/db-connect");
 
 app.set("trust proxy", 1);
 
-// CORS is only needed for local frontend development
+// CORS only for local development
 if (process.env.NODE_ENV === "development") {
     app.use(cors({
         origin: "http://localhost:5173",
@@ -22,16 +22,12 @@ if (process.env.NODE_ENV === "development") {
     }));
 }
 
+// Middlewares
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
-// Existing backend routes
-app.use("/", indexRouter);
-app.use("/admin", adminRouter);
-app.use("/request", requestRegisterRouter);
-
-// Serve React production build
+// React production build
 const frontendPath = path.join(
     __dirname,
     "../Frontend/l-bhasker/dist"
@@ -39,17 +35,26 @@ const frontendPath = path.join(
 
 app.use(express.static(frontendPath));
 
+// Backend routes
+app.use("/", indexRouter);
+app.use("/admin", adminRouter);
+app.use("/request", requestRegisterRouter);
+
 // React Router fallback
 app.use((req, res, next) => {
     if (req.method !== "GET") {
         return next();
     }
 
-    res.sendFile(path.join(frontendPath, "index.html"), (err) => {
-        if (err) next(err);
-    });
+    res.sendFile(
+        path.join(frontendPath, "index.html"),
+        (err) => {
+            if (err) next(err);
+        }
+    );
 });
 
+// Start server
 async function startServer() {
     try {
         await connectDb();
@@ -59,8 +64,9 @@ async function startServer() {
         app.listen(PORT, "0.0.0.0", () => {
             console.log(`Server running on port ${PORT}`);
         });
+
     } catch (err) {
-        console.log(err.message);
+        console.error("Server startup error:", err.message);
         process.exit(1);
     }
 }
