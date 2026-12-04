@@ -12,49 +12,56 @@ const adminRouter = require("./routes/adminRoute");
 const requestRegisterRouter = require("./routes/requestRegisterRoute");
 const { connectDb } = require("./config/db-connect");
 
+const isProduction = process.env.NODE_ENV === "production";
+
 app.set("trust proxy", 1);
 
-// CORS only for local development
-if (process.env.NODE_ENV === "development") {
+// CORS only during local development
+if (!isProduction) {
     app.use(cors({
         origin: "http://localhost:5173",
         credentials: true
     }));
 }
 
-// Middlewares
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
-// React production build
-const frontendPath = path.join(
-    __dirname,
-    "../Frontend/l-bhasker/dist"
-);
+// Serve React only in production
+if (isProduction) {
+    const frontendPath = path.join(
+        __dirname,
+        "../Frontend/l-bhasker/dist"
+    );
 
-app.use(express.static(frontendPath));
+    app.use(express.static(frontendPath));
+}
 
 // Backend routes
 app.use("/", indexRouter);
 app.use("/admin", adminRouter);
 app.use("/request", requestRegisterRouter);
 
-// React Router fallback
-app.use((req, res, next) => {
-    if (req.method !== "GET") {
-        return next();
-    }
-
-    res.sendFile(
-        path.join(frontendPath, "index.html"),
-        (err) => {
-            if (err) next(err);
-        }
+// React Router fallback (production only)
+if (isProduction) {
+    const frontendPath = path.join(
+        __dirname,
+        "../Frontend/l-bhasker/dist"
     );
-});
 
-// Start server
+    app.use((req, res, next) => {
+        if (req.method !== "GET") return next();
+
+        res.sendFile(
+            path.join(frontendPath, "index.html"),
+            (err) => {
+                if (err) next(err);
+            }
+        );
+    });
+}
+
 async function startServer() {
     try {
         await connectDb();
@@ -66,7 +73,7 @@ async function startServer() {
         });
 
     } catch (err) {
-        console.error("Server startup error:", err.message);
+        console.error(err.message);
         process.exit(1);
     }
 }
