@@ -155,8 +155,8 @@ router.post("/login", async (req, res) => {
         res.cookie("token", token, {
             maxAge: 7 * 24 * 60 * 60 * 1000,
             httpOnly: true,
-            secure: true,
-            sameSite: 'none',
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
             path: '/'
         })
         const { password: _, ...safeUser } = userExist.toObject();
@@ -177,8 +177,8 @@ router.post("/login", async (req, res) => {
 router.post("/logout", async (req, res) => {
     res.clearCookie("token", {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
         path: "/"
     })
     res.status(200).json({
