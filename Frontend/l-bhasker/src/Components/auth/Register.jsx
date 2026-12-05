@@ -76,10 +76,10 @@ export default function Register() {
         <Navigate to={'/NotFound'} replace />
       </>
         : <div>
-          {allRequest.some(req => req.key === savedKey) ? <div className="w-full h-full flex justify-center">
+          {allRequest.some(req => req.key === savedKey) ? <div className="w-full h-full flex justify-center max-[500px]:ml-2">
             {allRequest.filter((req) => (req.key === savedKey))[0].status === 'pending' ? <h2
               className="font-bold text-gray-800 mt-4 text-[20px]">
-              Your request has been submitted! Waiting for admin approval</h2> :
+              Registration request submitted! Please notify the admin for approval. Your request <span className="text-red-600">expires</span> automatically after <span className="text-red-600">10 minutes.</span></h2> :
               <h2 className="font-bold text-gray-800 mt-4 text-[20px]">Your registration request has been approved! You can
                 <span className="text-blue-600 border-0 border-b-2 border-blue-600 cursor-pointer" onClick={() => {
                   navigate('/login')
