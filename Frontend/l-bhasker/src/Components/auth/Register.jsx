@@ -76,7 +76,7 @@ export default function Register() {
         <Navigate to={'/NotFound'} replace />
       </>
         : <div>
-          {allRequest.some(req => req.key === savedKey) ? <div className="w-full h-full flex justify-center max-[500px]:ml-2">
+          {allRequest.some(req => req.key === savedKey) ? <div className="w-full h-full flex justify-center max-[1100px]:ml-3">
             {allRequest.filter((req) => (req.key === savedKey))[0].status === 'pending' ? <h2
               className="font-bold text-gray-800 mt-4 text-[20px]">
               Registration request submitted! Please notify the admin for approval. Your request <span className="text-red-600">expires</span> automatically after <span className="text-red-600">10 minutes.</span></h2> :
