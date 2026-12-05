@@ -10,7 +10,7 @@ import {
 } from "react-icons/fa6";
 
 import {
-    LuClipboardList,
+    LuShieldCheck,
     LuRss
 } from "react-icons/lu";
 import MessageShow from './utils/MessageShow';
@@ -49,6 +49,7 @@ export default function Navbar() {
                     </div>
                 </div>
             </div>}
+            
             <div>
                 <MessageShow instant={loading} message='Please wait...' />
                 <MessageShow show={showMessage} setBack={setShowMessage} message='Something went wrong!' />
@@ -65,8 +66,8 @@ export default function Navbar() {
                                     <FaRightToBracket size={20} /> Login</NavLink>
                             </> :
                             <>
-                                {userCurrent.role === 'admin' && <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={'regRequest'} >
-                                    <LuClipboardList size={20} /> Requests</NavLink>}
+                                {userCurrent.role === 'admin' && <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={'adminDash'} >
+                                    <LuShieldCheck size={20} /> Admin</NavLink>}
                                 <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={'media'} >
                                     <LuRss size={20} /> Media</NavLink>
                                 <h2 className={`text-red-900 font-bold flex justify-center items-center gap-1 cursor-pointer`} to={'login'}

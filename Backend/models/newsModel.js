@@ -9,16 +9,16 @@ const newsModel = mongoose.Schema({
         type: String
     },
     image: {
-        type: Buffer
+        type: Buffer,
+        required: false
     },
-    user: {
+    imageType: {
+        type: String
+    },
+    likes: [{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'user'
-    },
-    likes: {
-        type: Number,
-        default:0
-    },
+        ref: "user"
+    }],
     comments: [
         {
             user: {

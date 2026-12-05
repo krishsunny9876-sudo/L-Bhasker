@@ -14,6 +14,11 @@ const registerSchema = Joi.object({
         .required()
 });
 
+const newsSchema = Joi.object({
+    title: Joi.string().trim().min(3).max(150).required(),
+    desc: Joi.string().trim().allow("").max(2000).optional()
+});
+
 const loginSchema = Joi.object({
     email: Joi.string()
         .email()
@@ -24,4 +29,4 @@ const loginSchema = Joi.object({
         .required()
 });
 
-module.exports = { registerSchema,loginSchema }
+module.exports = { registerSchema, loginSchema,newsSchema }

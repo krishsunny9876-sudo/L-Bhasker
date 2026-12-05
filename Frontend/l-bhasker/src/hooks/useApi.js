@@ -107,6 +107,44 @@ export function useApi() {
         }
     }
 
+    async function getAllUsers() {
+        try {
+            setLoading(true)
+            const response = await api.get("/admin/allUsers");
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function addNews(obj) {
+        try {
+            setLoading(true)
+            const response = await api.post("/news/addNews",
+                obj
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function getNews() {
+        try {
+            setLoading(true)
+            const response = await api.get("/news/getNews");
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
     return {
         loading,
         globalAuth,
@@ -117,6 +155,9 @@ export function useApi() {
         registerAdmin,
         getAllRegRequest,
         registerAdmin,
-        addUser
+        addUser,
+        getAllUsers,
+        addNews,
+        getNews
     }
 }

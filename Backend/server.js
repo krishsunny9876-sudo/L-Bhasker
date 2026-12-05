@@ -10,6 +10,7 @@ const app = express();
 const indexRouter = require("./routes/indexRoutes");
 const adminRouter = require("./routes/adminRoute");
 const requestRegisterRouter = require("./routes/requestRegisterRoute");
+const newsRouter = require("./routes/newsRoute")
 const { connectDb } = require("./config/db-connect");
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -39,9 +40,10 @@ if (isProduction) {
 }
 
 // Backend routes
-app.use("/", indexRouter);
-app.use("/admin", adminRouter);
-app.use("/request", requestRegisterRouter);
+app.use("/api", indexRouter);
+app.use("/api/admin", adminRouter);
+app.use("/api/request", requestRegisterRouter);
+app.use("/api/news", newsRouter);
 
 // React Router fallback (production only)
 if (isProduction) {

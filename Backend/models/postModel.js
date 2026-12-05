@@ -9,16 +9,18 @@ const postModel = mongoose.Schema({
         type: String
     },
     image: {
-        type: Buffer
+        type: Buffer,
+        required: false
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'user'
+        ref: 'user',
+        required: true
     },
-    likes: {
-        type: Number,
-        default: 0
-    },
+    likes: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "user"
+    }],
     comments: [
         {
             user: {

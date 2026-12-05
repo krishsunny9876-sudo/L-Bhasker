@@ -13,10 +13,8 @@ export default function RegRequest() {
     async function getRegRequests(params) {
         try {
             let data = await getAllRegRequest()
-            console.log(data)
             setAllRequest(data)
         } catch (err) {
-            console.log(err)
             setAllRequest(null)
         }
     }
@@ -27,7 +25,6 @@ export default function RegRequest() {
             let data = await getAllRegRequest()
             setAllRequest(data)
         } catch (err) {
-            console.log(err)
             setAllRequest(null)
         }
     }
@@ -47,8 +44,8 @@ export default function RegRequest() {
                         <div key={req.key} className='mt-2'>
                             <div className='flex justify-around w-[300px] bg-gray-600 text-white text-[18px] rounded-t-md'>
                                 <div className='text-center'>
-                                    <h2 className='font-bold text-sky-200'>Userame</h2>
-                                    <h2>{req.username}</h2>
+                                    <h2 className='font-bold text-sky-200'>Email</h2>
+                                    <h2>{req.email}</h2>
                                 </div>
                                 <div className='text-center'>
                                     <h2 className='font-bold text-sky-200'>Status</h2>

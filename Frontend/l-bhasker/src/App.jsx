@@ -20,7 +20,10 @@ function App() {
     checkdevAdmin,
     registerAdmin,
     getAllRegRequest,
-    addUser
+    addUser,
+    getAllUsers,
+    addNews,
+    getNews
   } = useApi()
 
   async function getGlobalAuth() {
@@ -60,7 +63,10 @@ function App() {
       devPhase,
       registerAdmin,
       getAllRegRequest,
-      addUser
+      addUser,
+      getAllUsers,
+      addNews,
+      getNews
     }}>
       {mainLoading ? <MainLoading /> :
         <>

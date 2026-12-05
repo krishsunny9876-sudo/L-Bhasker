@@ -11,6 +11,8 @@ import NotFound from './Components/NotFound.jsx'
 import AddAdmin from './Components/admin/AddAdmin.jsx'
 import RegRequest from './Components/admin/RegRequest.jsx'
 import Media from './Components/authedPage/Media.jsx'
+import AdminDashboard from './Components/admin/AdminDashboard.jsx'
+import Users from './Components/admin/Users.jsx'
 
 const router = createBrowserRouter([
   {
@@ -55,8 +57,18 @@ const router = createBrowserRouter([
             ]
           },
           {
-            path: 'regRequest',
-            element: <RegRequest />
+            path: 'adminDash',
+            element: <AdminDashboard />,
+            children: [
+              {
+                path: '',
+                element: <RegRequest />
+              },
+              {
+                path: 'users',
+                element: <Users />
+              }
+            ]
           }
         ]
       }
