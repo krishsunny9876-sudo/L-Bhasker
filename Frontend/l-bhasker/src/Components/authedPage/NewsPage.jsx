@@ -123,17 +123,21 @@ export default function NewsPage() {
                 </div>
 
                 <div className='flex justify-between items-center w-[200px] mt-4'>
-                  <button type="submit">
-                    <Buttons texts='Add' />
-                  </button>
-                  <Buttons texts='Cancel' color={'red'} methods={() => {
-                    setOpenForm(false);
-                    setObjData({
-                      title: '',
-                      desc: ''
-                    })
-                    setImage(null)
-                  }} />
+                  {!loading ?
+                    <>
+                      <button type="submit">
+                        <Buttons texts='Add' />
+                      </button>
+                      <Buttons texts='Cancel' color={'red'} methods={() => {
+                        setOpenForm(false);
+                        setObjData({
+                          title: '',
+                          desc: ''
+                        })
+                        setImage(null)
+                      }} />
+                    </> : <h2>Adding Data...</h2>
+                  }
                 </div>
               </form>
             </div>
