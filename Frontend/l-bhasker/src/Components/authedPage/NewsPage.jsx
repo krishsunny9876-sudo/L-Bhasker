@@ -78,7 +78,7 @@ export default function NewsPage() {
               <h2 className='font-bold mb-5'>Creating News...</h2>
               <form
                 className='flex flex-col justify-center items-center'
-                onSubmit={handleSubmit}
+                onSubmit={!loading && handleSubmit}
                 encType="multipart/form-data"
               >
                 <input
