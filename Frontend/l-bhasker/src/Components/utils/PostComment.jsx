@@ -1,0 +1,154 @@
+import { useEffect, useState } from "react"
+import { useGlobal } from "../../hooks/useContext";
+import Buttons from "./Buttons";
+
+export default function PostComments() {
+    const { userCurrent, postCurrent, setPostCurrent, commentEdit, newsCommentAdd, commentDelete } = useGlobal()
+    const [commentText, setCommentText] = useState(null)
+    const [openForm, setOpenForm] = useState(false)
+    const [editData, setEditData] = useState({
+        desc: '',
+        _id: ''
+    })
+
+useEffect(()=>{
+    console.log(postCurrent)
+})
+
+    async function deleteComment(commentId) {
+        try {
+            let task = await commentDelete(postCurrent._id, commentId)
+            setPostCurrent(task)
+        } catch (err) {
+            alert("Something went wrong!")
+        }
+    }
+
+    function setEdit(desc, _id) {
+        setEditData({
+            desc,
+            _id
+        })
+        setOpenForm(true)
+    }
+
+    async function editComment(commentId, desc) {
+        try {
+            let task = await commentEdit(postCurrent._id, commentId, desc)
+            setPostCurrent(task)
+            setOpenForm(false)
+        } catch (err) {
+            alert("Something went wrong!")
+        }
+    }
+
+    function getDateTime(raw) {
+        const date = new Date(raw);
+
+        const formattedDate = date.toLocaleDateString("en-CA", {
+            timeZone: "Asia/Kolkata"
+        });
+
+        const formattedTime = date.toLocaleTimeString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+        });
+
+        return `${formattedTime} ${formattedDate}`
+    }
+
+    async function addComment() {
+        if (commentText?.trim()) {
+            try {
+                let postUpdated = await newsCommentAdd(postCurrent._id, commentText)
+                setPostCurrent(postUpdated)
+                setCommentText(null)
+            } catch (err) {
+                alert("Something went wrong!")
+            }
+        } else {
+            alert("Please provide valid data!")
+        }
+    }
+
+    return (
+        <div>
+            {openForm && <div className="fixed top-0 left-0 bg-black/50 w-[100%] h-[100%] z-50">
+                <div className="w-full h-full flex justify-center items-center">
+                    <div className="p-4 bg-blue-300 rounded-[10px] relative">
+                        <div className='text-center'>
+                            <h2 className="mb-1 border-0 border-b-[1px] border-black">Update Comment</h2>
+                            <textarea placeholder='Comment...'
+                                defaultValue={editData.desc ?? ""}
+                                onChange={(e) => {
+                                    setEditData((prev) => ({
+                                        ...prev,
+                                        desc: e.target.value
+                                    }))
+                                }}
+                                required
+                                className="border-2 border-gray-800 rounded-[5px] p-1 w-[250px] h-[60px] bg-white pl-1 resize-none"></textarea>
+
+                            <div className="w-full flex justify-around mt-3">
+                                <Buttons texts={"Update"} methods={() => {
+                                    editComment(editData._id, editData.desc)
+                                }} />
+                                <Buttons color={'red'} texts={'Cancel'} methods={() => {
+                                    setEditData({
+                                        desc: '',
+                                        _id: ''
+                                    })
+                                    setOpenForm(false)
+                                }} />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>}
+
+            {postCurrent !== null && (
+                <div className="m-3">
+                    <div>
+                        <h2 className="text-[17px] mt-4 text-gray-700 font-bold">Comments({postCurrent?.comments?.length}):</h2>
+                        <div className="flex">
+                            <textarea type="text" placeholder="Add Comment..."
+                                className="bg-gray-100 w-full p-2 border-b-2 outline-none resize-none h-[40px] overflow-hidden overflow-y-auto"
+                                onChange={(e) => (setCommentText(e.target.value))} value={commentText || ''} >
+                            </textarea>
+                            <Buttons texts="Comment" color={'yellow'} methods={addComment} />
+                        </div>
+                        <div className="mt-4 flex flex-col gap-3">
+                            {
+                                postCurrent?.comments?.map((obj) => (
+                                    <div key={obj._id}>
+                                        <div className="p-2 bg-red-50 border-2 border-red-400 rounded-md w-[600px] max-[600px]:w-[100%]">
+                                            <div className="flex justify-between mb-2">
+                                                <h2 className={`text-[16px] text-white rounded-md pb-0.5 pt-0 px-1 ${obj.user.role === 'admin' ? 'bg-blue-600' : 'bg-pink-600'}`}>{obj.user.username}</h2>
+                                                <h2 className="text-gray-700 text-[14px] max-[350px]:text-[12px]">{getDateTime(obj.createdAt)}</h2>
+                                            </div>
+                                            <h2 className="mt-1">{obj.desc}</h2>
+                                        </div>
+                                        {
+                                            obj.user._id === userCurrent._id && (
+                                                <div className="flex gap-5 bg-red-100 rounded-b-md w-[600px] max-[600px]:w-[100%]">
+                                                    <div className="rounded-md h-fit cursor-pointer px-1 font-bold text-white bg-yellow-500 w-fit" onClick={() => { setEdit(obj.desc, obj._id) }}>
+                                                        Edit
+                                                    </div>
+                                                    <div className="rounded-md h-fit cursor-pointer px-1 font-bold text-white bg-red-500 w-fit" onClick={() => { deleteComment(obj._id) }}>
+                                                        Delete
+                                                    </div>
+                                                </div>
+                                            )
+                                        }
+                                    </div>
+                                ))
+                            }
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}

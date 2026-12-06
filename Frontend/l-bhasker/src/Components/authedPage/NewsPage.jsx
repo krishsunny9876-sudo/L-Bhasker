@@ -5,11 +5,14 @@ import BlockTop from '../utils/BlockTop'
 import MessageShow from '../utils/MessageShow'
 import { useRef } from 'react'
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { LuMessageCircle } from "react-icons/lu"
 
 export default function NewsPage() {
-  const { userCurrent, addNews, getNews, loading } = useGlobal()
+  const { userCurrent, addNews, getNews, loading, setPostCurrent } = useGlobal()
   const [openForm, setOpenForm] = useState(false)
   const [image, setImage] = useState(null)
+  const [actualImage, setActualImage] = useState(null)
   const [objData, setObjData] = useState({
     title: '',
     desc: ''
@@ -17,6 +20,7 @@ export default function NewsPage() {
   const [showMessage, setShowMessage] = useState(false)
   const message = useRef("Something went wrong!")
   const [newsData, setNewsData] = useState([])
+  const navigate = useNavigate()
 
   async function getAllNews() {
     try {
@@ -42,9 +46,11 @@ export default function NewsPage() {
 
         formData.append("title", objData.title)
         formData.append("desc", objData.desc)
-
         if (image) {
-          formData.append("image", image)
+          formData.append("themeImage", image);
+        }
+        if (actualImage) {
+          formData.append("actualImage", actualImage);
         }
 
         let data = await addNews(formData)
@@ -78,7 +84,7 @@ export default function NewsPage() {
               <h2 className='font-bold mb-5'>Creating News...</h2>
               <form
                 className='flex flex-col justify-center items-center'
-                onSubmit={!loading && handleSubmit}
+                onSubmit={!loading ? handleSubmit : undefined}
                 encType="multipart/form-data"
               >
                 <input
@@ -109,14 +115,34 @@ export default function NewsPage() {
                 <div className='mt-1'>
                   <input
                     type="file"
-                    id="images"
+                    id="themImages"
                     accept="image/*"
                     hidden
-                    onChange={(e) => setImage(e.target.files[0])}
+                    onChange={(e) => {
+                      setImage(e.target.files[0])
+                    }}
                   />
                   <div className='mb-1.5'>
                     {image?.name}
                   </div>
+                  <h2 className={`text-red-600 text-[14px] mb-2 ${image?.size > (25 * 1024) ? 'block' : 'hidden'}`}>Theme image size must be below 25kb</h2>
+                  <label htmlFor="themImages" className="choose-image cursor-pointer rounded-md p-1 px-1.5 bg-gray-600 text-white">
+                    Choose Theme Image
+                  </label>
+                </div>
+
+                <div className='mt-1'>
+                  <input
+                    type="file"
+                    id="images"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => setActualImage(e.target.files[0])}
+                  />
+                  <div className='mb-1.5'>
+                    {actualImage?.name}
+                  </div>
+                  <h2 className={`text-red-600 text-[14px] mb-2 ${actualImage?.size > (500 * 1024) ? 'block' : 'hidden'}`}>News image size must be below 500kb</h2>
                   <label htmlFor="images" className="choose-image cursor-pointer rounded-md p-1 px-1.5 bg-gray-600 text-white">
                     Choose News Image
                   </label>
@@ -135,6 +161,7 @@ export default function NewsPage() {
                           desc: ''
                         })
                         setImage(null)
+                        setActualImage(null)
                       }} />
                     </> : <h2>Adding Data...</h2>
                   }
@@ -155,6 +182,12 @@ export default function NewsPage() {
           <div className='flex flex-wrap gap-5 w-full mt-1 justify-center'>
             {newsData.map(item => (
               <div key={item._id}
+                onClick={() => {
+                  setPostCurrent({
+                    ...item,
+                    type: 'news'
+                  }); navigate('/media/newsImage')
+                }}
                 className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
                 <h2 className='text-[14px] font-bold text-purple-900'>{item.createdAt.slice(0, 10)}</h2>
                 <h2 className='text-[20px] font-bold text-gray-800 w-[250px]'>{item.title.slice(0, 22)}{item.title.length > 22 && '...'}</h2>
@@ -162,10 +195,18 @@ export default function NewsPage() {
                 <p className='mb-2 w-[250px]'>{item.desc.slice(0, 45)}{item.desc.length > 40 && '...'}</p>
 
                 <img
+                  loading='lazy'
                   src={item.image || '/ComingSoon.jpg'}
                   alt={item.title}
-                  className="w-[250px] h-[150px] object-cover rounded-md"
+                  className="w-[250px] h-[150px] object-cover rounded-md blur-[1px] outline-2 outline-black"
                 />
+                <div className='flex w-full justify-between items-center mt-2'>
+                  <h2 className='bg-pink-600 p-0.5 px-1 rounded-md text-white'>Likes: {item.likes.length}</h2>
+                  <div className='flex bg-blue-600 gap-1 p-0.5 px-1.5 rounded-md text-white'>
+                    <LuMessageCircle size={20} className='translate-y-[3px]' />
+                    <h2>{item.comments.length}</h2>
+                  </div>
+                </div>
               </div>
             ))}
           </div>

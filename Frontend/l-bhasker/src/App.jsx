@@ -8,6 +8,7 @@ import Navbar from "./Components/Navbar"
 
 function App() {
   const [userCurrent, setUserCurrent] = useState(null)
+  const [postCurrent, setPostCurrent] = useState(null)
   const [mainLoading, setMainLoading] = useState(false)
   const [devPhase, setDevPhase] = useState(false)
 
@@ -23,7 +24,9 @@ function App() {
     addUser,
     getAllUsers,
     addNews,
-    getNews
+    getNews,
+    newsImageGet,
+    newsCommentAdd
   } = useApi()
 
   async function getGlobalAuth() {
@@ -66,7 +69,11 @@ function App() {
       addUser,
       getAllUsers,
       addNews,
-      getNews
+      getNews,
+      postCurrent,
+      setPostCurrent,
+      newsImageGet,
+      newsCommentAdd
     }}>
       {mainLoading ? <MainLoading /> :
         <>

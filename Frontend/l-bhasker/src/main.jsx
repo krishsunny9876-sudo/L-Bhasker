@@ -13,6 +13,7 @@ import RegRequest from './Components/admin/RegRequest.jsx'
 import Media from './Components/authedPage/Media.jsx'
 import AdminDashboard from './Components/admin/AdminDashboard.jsx'
 import Users from './Components/admin/Users.jsx'
+import NewsImage from './Components/authedPage/NewsImage.jsx'
 
 const router = createBrowserRouter([
   {
@@ -53,6 +54,10 @@ const router = createBrowserRouter([
               {
                 path: 'community',
                 element: <CommunityPage />
+              },
+              {
+                path: 'newsImage',
+                element: <NewsImage/>
               }
             ]
           },

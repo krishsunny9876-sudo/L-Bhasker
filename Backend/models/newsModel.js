@@ -15,6 +15,10 @@ const newsModel = mongoose.Schema({
     imageType: {
         type: String
     },
+    newsImageId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'newsImg'
+    },
     likes: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: "user"
@@ -28,6 +32,10 @@ const newsModel = mongoose.Schema({
             desc: {
                 type: String,
                 required: true
+            },
+            createdAt: {
+                type: Date,
+                default: Date.now
             }
         }
     ]
