@@ -131,6 +131,7 @@ export default function NewsPage() {
                   className='border-2 border-gray-800 rounded-md p-0.5 pl-1 w-[250px] resize-none h-[70px] bg-white'
                   name="desc"
                   placeholder="Description"
+                  value={objData.desc}
                   onChange={(e) => {
                     setObjData((prev) => ({
                       ...prev,
