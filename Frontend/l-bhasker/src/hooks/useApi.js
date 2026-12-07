@@ -235,6 +235,44 @@ export function useApi() {
         }
     }
 
+    async function addPost(obj) {
+        try {
+            setLoading(true)
+            const response = await api.post("/post/addPost",
+                obj
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function getPost() {
+        try {
+            setLoading(true)
+            const response = await api.get("/post/getPost");
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+     async function postImageGet(id) {
+        try {
+            setLoading(true)
+            const response = await api.post(`/post/getPostImage/${id}`);
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
     return {
         loading,
         globalAuth,
@@ -255,6 +293,9 @@ export function useApi() {
         newsCommentAdd,
         newsLikeToggle,
         newsCommentEdit,
-        newsCommentDelete
+        newsCommentDelete,
+        addPost,
+        getPost,
+        postImageGet
     }
 }

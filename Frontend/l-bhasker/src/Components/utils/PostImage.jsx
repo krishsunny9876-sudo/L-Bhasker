@@ -39,7 +39,8 @@ export default function PostImage() {
 
     async function getPostImage() {
         try {
-            let data = await postImageGet()
+            console.log(postCurrent)
+            let data = await postImageGet(postCurrent.postImageId)
             setPostImage(data)
         } catch (err) {
             message.current = "Image not fetched!"
@@ -64,7 +65,7 @@ export default function PostImage() {
             {postCurrent !== null ? (
                 <div className="m-3">
                     <div className="w-full flex-col flex justify-center items-center">
-                        <img src={postImage?.image || '/ComingSoon.jpg'}
+                        <img src={postImage?.image || (postCurrent?.type === 'news' ? '/ComingSoon.jpg' : '/PostDefault.jpg')}
                             alt={postCurrent.title}
                             className="rounded-md border-2 border-black min-[600px]:w-[600px] max-[600px]:w-full" />
                         <div className="flex items-center mt-2 ml-5 min-[600px]:w-[600px] max-[600px]:w-full">

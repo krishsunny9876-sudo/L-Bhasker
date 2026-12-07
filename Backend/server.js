@@ -2,13 +2,11 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const path = require("path");
-
 require("dotenv").config();
-
 const app = express();
-
 const indexRouter = require("./routes/indexRoutes");
 const adminRouter = require("./routes/adminRoute");
+const postRouter = require("./routes/postRoute");
 const requestRegisterRouter = require("./routes/requestRegisterRoute");
 const newsRouter = require("./routes/newsRoute")
 const { connectDb } = require("./config/db-connect");
@@ -44,6 +42,7 @@ app.use("/api", indexRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/request", requestRegisterRouter);
 app.use("/api/news", newsRouter);
+app.use("/api/post", postRouter);
 
 // React Router fallback (production only)
 if (isProduction) {

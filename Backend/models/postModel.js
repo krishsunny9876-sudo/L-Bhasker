@@ -12,6 +12,13 @@ const postModel = mongoose.Schema({
         type: Buffer,
         required: false
     },
+    imageType: {
+        type: String
+    },
+    postImageId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'newsImg'
+    },
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'user',

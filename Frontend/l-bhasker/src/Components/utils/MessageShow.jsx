@@ -37,8 +37,8 @@ export default function MessageShow({
     return (
         <div
             className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2 font-bold rounded-lg text-white transition-all duration-500
-            ${(showInterval || instant) ? 'top-1' : '-top-16'}
-            ${colors[color] || colors.black}`}
+            ${(showInterval || instant) ? 'top-1' : '-top-25'}
+            ${colors[color] || colors.black} max-[500px]:text-[14px]`}
         >
             {message}
         </div>
