@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import { LuMessageCircle } from "react-icons/lu"
 
 export default function NewsPage() {
-  const { userCurrent, addNews, getNews, loading, setPostCurrent } = useGlobal()
+  const { userCurrent, addNews, editNews, deleteNews, getNews, loading, setPostCurrent } = useGlobal()
   const [openForm, setOpenForm] = useState(false)
   const [image, setImage] = useState(null)
   const [actualImage, setActualImage] = useState(null)
@@ -17,6 +17,7 @@ export default function NewsPage() {
     title: '',
     desc: ''
   })
+  const [editNewsId, setEditNewsId] = useState(null)
   const [showMessage, setShowMessage] = useState(false)
   const message = useRef("Something went wrong!")
   const [newsData, setNewsData] = useState([])
@@ -33,9 +34,29 @@ export default function NewsPage() {
     }
   }
 
+  async function deleteNewsById(id) {
+    try {
+      let data = await deleteNews(id)
+      getAllNews()
+    } catch (err) {
+      message.current = 'Something went wrong! News Not fetched'
+      console.log(err)
+      setShowMessage(true)
+    }
+  }
+
   useEffect(() => {
     getAllNews()
   }, [])
+
+  function setEditData(title, desc, newsId) {
+    setObjData({
+      title,
+      desc
+    })
+    setEditNewsId(newsId)
+    setOpenForm(true)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -52,13 +73,18 @@ export default function NewsPage() {
         if (actualImage) {
           formData.append("actualImage", actualImage);
         }
-
-        let data = await addNews(formData)
+        let data;
+        if (editNewsId) {
+          data = await editNews(formData, editNewsId)
+        } else {
+          data = await addNews(formData)
+        }
         await getAllNews()
         setObjData({
           title: '',
           desc: ''
         })
+        setEditNewsId(null)
         setImage(null)
         setOpenForm(false)
       } catch (err) {
@@ -81,7 +107,7 @@ export default function NewsPage() {
         <div className="w-full h-full flex justify-center items-center">
           <div className="p-4 bg-gray-300 rounded-[10px] relative border-2 border-black rounded-md">
             <div className='text-center w-[250px]'>
-              <h2 className='font-bold mb-5'>Creating News...</h2>
+              <h2 className='font-bold mb-5'>{`${editNewsId ? 'Editing News...' : 'Creating News...'}`}</h2>
               <form
                 className='flex flex-col justify-center items-center'
                 onSubmit={!loading ? handleSubmit : undefined}
@@ -120,6 +146,7 @@ export default function NewsPage() {
                     hidden
                     onChange={(e) => {
                       setImage(e.target.files[0])
+                      console.log(e.target.files[0])
                     }}
                   />
                   <div className='mb-1.5'>
@@ -152,7 +179,7 @@ export default function NewsPage() {
                   {!loading ?
                     <>
                       <button type="submit">
-                        <Buttons texts='Add' />
+                        <Buttons texts={`${editNewsId ? 'Edit' : 'Add'}`} />
                       </button>
                       <Buttons texts='Cancel' color={'red'} methods={() => {
                         setOpenForm(false);
@@ -160,10 +187,11 @@ export default function NewsPage() {
                           title: '',
                           desc: ''
                         })
+                        setEditNewsId(null)
                         setImage(null)
                         setActualImage(null)
                       }} />
-                    </> : <h2>Adding Data...</h2>
+                    </> : <h2>Processing Data...</h2>
                   }
                 </div>
               </form>
@@ -181,32 +209,45 @@ export default function NewsPage() {
         {newsData.length > 0 ? <>
           <div className='flex flex-wrap gap-5 w-full mt-1 justify-center'>
             {newsData.map(item => (
-              <div key={item._id}
-                onClick={() => {
-                  setPostCurrent({
-                    ...item,
-                    type: 'news'
-                  }); navigate('/media/newsImage')
-                }}
-                className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
-                <h2 className='text-[14px] font-bold text-purple-900'>{item.createdAt.slice(0, 10)}</h2>
-                <h2 className='text-[20px] font-bold text-gray-800 w-[250px]'>{item.title.slice(0, 22)}{item.title.length > 22 && '...'}</h2>
+              <div key={item._id}>
+                <div
+                  onClick={() => {
+                    setPostCurrent({
+                      ...item,
+                      type: 'news'
+                    }); navigate('/media/newsImage')
+                  }}
+                  className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
+                  <h2 className='text-[14px] font-bold text-purple-900'>{item.createdAt.slice(0, 10)}</h2>
+                  <h2 className='text-[20px] font-bold text-gray-800 w-[250px]'>{item.title.slice(0, 22)}{item.title.length > 22 && '...'}</h2>
 
-                <p className='mb-2 w-[250px]'>{item.desc.slice(0, 45)}{item.desc.length > 40 && '...'}</p>
+                  <p className='mb-2 w-[250px]'>{item.desc.slice(0, 45)}{item.desc.length > 40 && '...'}</p>
 
-                <img
-                  loading='lazy'
-                  src={item.image || '/ComingSoon.jpg'}
-                  alt={item.title}
-                  className="w-[250px] h-[150px] object-cover rounded-md blur-[1px] outline-2 outline-black"
-                />
-                <div className='flex w-full justify-between items-center mt-2'>
-                  <h2 className='bg-pink-600 p-0.5 px-1 rounded-md text-white'>Likes: {item.likes.length}</h2>
-                  <div className='flex bg-blue-600 gap-1 p-0.5 px-1.5 rounded-md text-white'>
-                    <LuMessageCircle size={20} className='translate-y-[3px]' />
-                    <h2>{item.comments.length}</h2>
+                  <img
+                    loading='lazy'
+                    src={item.image || '/ComingSoon.jpg'}
+                    alt={item.title}
+                    className="w-[250px] h-[150px] object-cover rounded-md blur-[1px] outline-2 outline-black"
+                  />
+                  <div className='flex w-full justify-between items-center mt-2'>
+                    <h2 className='bg-pink-600 p-0.5 px-1 rounded-md text-white'>Likes: {item.likes.length}</h2>
+                    <div className='flex bg-blue-600 gap-1 p-0.5 px-1.5 rounded-md text-white'>
+                      <LuMessageCircle size={20} className='translate-y-[3px]' />
+                      <h2>{item.comments.length}</h2>
+                    </div>
                   </div>
                 </div>
+                {userCurrent.role === 'admin' &&
+                  <div className='flex w-full justify-around py-1 items-center rounded-b-md bg-gray-200'>
+                    <h2 className='bg-yellow-600 p-0.5 px-1 rounded-md text-white cursor-pointer' onClick={() => {
+                      setEditData(item.title, item.desc, item._id)
+                    }}>Edit</h2>
+                    <h2 className='bg-red-600 p-0.5 px-1 rounded-md text-white cursor-pointer'
+                      onClick={() => {
+                        deleteNewsById(item._id)
+                      }}>Delete</h2>
+                  </div>
+                }
               </div>
             ))}
           </div>

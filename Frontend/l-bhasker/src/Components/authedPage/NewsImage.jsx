@@ -5,7 +5,7 @@ export default function NewsImage() {
   return (
     <div>
       <PostImage />
-      <PostComments/>
+      <PostComments />
     </div>
   )
 }

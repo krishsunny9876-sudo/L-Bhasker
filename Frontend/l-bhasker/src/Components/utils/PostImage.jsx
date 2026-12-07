@@ -1,24 +1,36 @@
-import { Navigate, useNavigate } from "react-router-dom"
+import { Navigate } from "react-router-dom"
 import { useGlobal } from "../../hooks/useContext";
-import Buttons from "./Buttons";
 import { useEffect, useRef, useState } from "react";
 import BlockTop from "./BlockTop";
 import MessageShow from "./MessageShow";
 import { LuThumbsUp } from "react-icons/lu";
 
 export default function PostImage() {
-    const { userCurrent, postCurrent, loading, newsImageGet, postImageGet } = useGlobal()
-    const navigate = useNavigate()
+    const { userCurrent, postCurrent, setPostCurrent, newsLikeToggle, loading, newsImageGet, postImageGet } = useGlobal()
     const [postImage, setPostImage] = useState(null)
     const [showMessage, setShowMessage] = useState(false)
     const message = useRef("Something went wrong!")
-    const [like, setLike] = useState(false)
+    const likeLimit = useRef(false)
 
     async function getNewsImage() {
         try {
             let data = await newsImageGet(postCurrent.newsImageId)
-            console.log(data)
             setPostImage(data)
+        } catch (err) {
+            message.current = "Image not fetched!"
+            setShowMessage(true)
+        }
+    }
+
+    async function likeToggle() {
+        if (likeLimit.current) return;
+        try {
+            let data = await newsLikeToggle(postCurrent._id)
+            setPostCurrent(data)
+            likeLimit.current = true;
+            setTimeout(() => {
+                likeLimit.current = false;
+            }, 1000);
         } catch (err) {
             message.current = "Image not fetched!"
             setShowMessage(true)
@@ -58,9 +70,9 @@ export default function PostImage() {
                         <div className="flex items-center mt-2 ml-5 min-[600px]:w-[600px] max-[600px]:w-full">
                             <h2 className="text-[25px] w-fit translate-y-[6px] mr-2 font-bold">{postCurrent.likes.length}</h2>
                             <LuThumbsUp size={40} className="cursor-pointer"
-                                color={like ? 'red' : "black"}
-                                fill={like ? "red" : 'white'}
-                                onClick={() => { setLike((prev) => (!prev)) }} />
+                                color={postCurrent.likes.includes(userCurrent._id) ? 'red' : "black"}
+                                fill={postCurrent.likes.includes(userCurrent._id) ? "red" : 'white'}
+                                onClick={() => { likeToggle() }} />
                         </div>
                     </div>
                     <div className="mt-5 bg-gray-200 p-1 rounded-md">

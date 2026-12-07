@@ -1,26 +1,26 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useGlobal } from "../../hooks/useContext";
 import Buttons from "./Buttons";
+import MessageShow from "./MessageShow";
 
 export default function PostComments() {
-    const { userCurrent, postCurrent, setPostCurrent, commentEdit, newsCommentAdd, commentDelete } = useGlobal()
+    const { userCurrent, postCurrent, setPostCurrent, newsCommentEdit, newsCommentAdd, newsCommentDelete } = useGlobal()
     const [commentText, setCommentText] = useState(null)
     const [openForm, setOpenForm] = useState(false)
     const [editData, setEditData] = useState({
         desc: '',
         _id: ''
     })
-
-useEffect(()=>{
-    console.log(postCurrent)
-})
+    const [showMessage, setShowMessage] = useState(false)
+    const message = useRef("Something went wrong!")
 
     async function deleteComment(commentId) {
         try {
-            let task = await commentDelete(postCurrent._id, commentId)
-            setPostCurrent(task)
+            let postUpdated = await newsCommentDelete(postCurrent._id, commentId)
+            setPostCurrent(postUpdated)
         } catch (err) {
-            alert("Something went wrong!")
+            message.current = 'Something went wrong!'
+            setShowMessage(true)
         }
     }
 
@@ -34,11 +34,12 @@ useEffect(()=>{
 
     async function editComment(commentId, desc) {
         try {
-            let task = await commentEdit(postCurrent._id, commentId, desc)
-            setPostCurrent(task)
+            let postUpdated = await newsCommentEdit(postCurrent._id, commentId, desc)
+            setPostCurrent(postUpdated)
             setOpenForm(false)
         } catch (err) {
-            alert("Something went wrong!")
+            message.current = 'Something went wrong!'
+            setShowMessage(true)
         }
     }
 
@@ -66,15 +67,18 @@ useEffect(()=>{
                 setPostCurrent(postUpdated)
                 setCommentText(null)
             } catch (err) {
-                alert("Something went wrong!")
+                message.current = 'Something went wrong!'
+                setShowMessage(true)
             }
         } else {
-            alert("Please provide valid data!")
+            message.current = 'Please Provide Valid Details'
+            setShowMessage(true)
         }
     }
 
     return (
         <div>
+            <MessageShow show={showMessage} setBack={setShowMessage} message={message.current} color="red" />
             {openForm && <div className="fixed top-0 left-0 bg-black/50 w-[100%] h-[100%] z-50">
                 <div className="w-full h-full flex justify-center items-center">
                     <div className="p-4 bg-blue-300 rounded-[10px] relative">

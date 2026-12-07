@@ -6,15 +6,27 @@ const newsModel = require("../models/newsModel");
 const newsImgModel = require("../models/newsImgModel");
 const router = express()
 
+function sortedComment(data) {
+    const sortComments = (item) => {
+        item.comments.sort((a, b) => {
+            if (a.user?.role === 'admin' && b.user?.role !== 'admin') return -1;
+            if (a.user?.role !== 'admin' && b.user?.role === 'admin') return 1;
 
-router.post(
-    '/addNews',
-    isLoggedIn,
-    isAdmin,
-    upload.fields([
-        { name: "themeImage", maxCount: 1 },
-        { name: "actualImage", maxCount: 1 }
-    ]),
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        return item;
+    };
+
+    return Array.isArray(data)
+        ? data.map(sortComments)
+        : sortComments(data);
+}
+
+router.post('/addNews', isLoggedIn, isAdmin, upload.fields([
+    { name: "themeImage", maxCount: 1 },
+    { name: "actualImage", maxCount: 1 }
+]),
     async (req, res) => {
         try {
             const { title, desc } = req.body;
@@ -65,6 +77,126 @@ router.post(
     }
 );
 
+router.put('/editNews/:newsId', isLoggedIn, isAdmin, upload.fields([
+    { name: "themeImage", maxCount: 1 },
+    { name: "actualImage", maxCount: 1 }
+]), async (req, res) => {
+    let newImageId;
+
+    try {
+        const { newsId } = req.params;
+        const { title, desc } = req.body;
+
+        const themeImage = req.files?.themeImage?.[0];
+        const actualImage = req.files?.actualImage?.[0];
+
+        const news = await newsModel.findById(newsId);
+
+        if (!news) {
+            return res.status(404).json({
+                message: "News not found"
+            });
+        }
+
+        // Validate theme image size
+        if (themeImage && themeImage.size > 100 * 1024) {
+            return res.status(400).json({
+                message: "Theme image must not exceed 100 KB"
+            });
+        }
+
+        // Prepare update object
+        const updateData = {};
+
+        if (title !== undefined) updateData.title = title;
+        if (desc !== undefined) updateData.desc = desc;
+
+        // Update theme image if provided
+        if (themeImage) {
+            updateData.image = themeImage.buffer;
+            updateData.imageType = themeImage.mimetype;
+        }
+
+        // Create new actual image if provided
+        if (actualImage) {
+            const newImage = await newsImgModel.create({
+                image: actualImage.buffer,
+                imageType: actualImage.mimetype
+            });
+
+            newImageId = newImage._id;
+            updateData.newsImageId = newImageId;
+        }
+
+        // Update news document
+        const updatedNews = await newsModel.findByIdAndUpdate(
+            newsId,
+            { $set: updateData },
+            { returnDocument: 'after', runValidators: true }
+        );
+
+        if (!updatedNews) {
+            throw new Error("News update failed");
+        }
+
+        // Delete old image after successful update
+        if (actualImage && news.newsImageId) {
+            await newsImgModel.findByIdAndDelete(news.newsImageId);
+        }
+
+        return res.status(200).json({
+            message: "News updated successfully",
+            data: updatedNews
+        });
+
+    } catch (error) {
+
+        // Cleanup newly created image if news update fails
+        if (newImageId) {
+            await newsImgModel.findByIdAndDelete(newImageId).catch(console.error);
+        }
+
+        console.log(error);
+
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+});
+
+router.delete('/deleteNews/:newsId', isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const { newsId } = req.params;
+
+        const news = await newsModel.findById(newsId);
+
+        if (!news) {
+            return res.status(404).json({
+                message: "News not found"
+            });
+        }
+
+        // Delete actual image if it exists
+        if (news.newsImageId) {
+            await newsImgModel.findByIdAndDelete(news.newsImageId);
+        }
+
+        // Delete news document
+        await newsModel.findByIdAndDelete(newsId);
+
+        return res.status(200).json({
+            message: "News deleted successfully"
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            message: "Internal server error",
+            error: error.message
+        });
+    }
+});
 
 router.get('/getNews', isLoggedIn, async (req, res) => {
     try {
@@ -86,7 +218,7 @@ router.get('/getNews', isLoggedIn, async (req, res) => {
 
         res.status(200).json({
             message: "News fetched successfully",
-            data: formattedNews
+            data: sortedComment(formattedNews)
         });
 
     } catch (error) {
@@ -127,7 +259,6 @@ router.post('/getNewsImage/:id', isLoggedIn, async (req, res) => {
     }
 });
 
-
 router.post('/addNewsComment/:postId', isLoggedIn, async (req, res) => {
     try {
         const { postId } = req.params;
@@ -158,7 +289,7 @@ router.post('/addNewsComment/:postId', isLoggedIn, async (req, res) => {
 
         res.status(201).json({
             message: "Comment added successfully",
-            data: news
+            data: sortedComment(news)
         });
 
     } catch (error) {
@@ -168,5 +299,129 @@ router.post('/addNewsComment/:postId', isLoggedIn, async (req, res) => {
     }
 });
 
+router.post('/addNewsLike/:newsId', isLoggedIn, async (req, res) => {
+    try {
+        const { newsId } = req.params;
+        const userId = req.user._id;
+
+        const news = await newsModel.findById(newsId);
+
+        if (!news) {
+            return res.status(404).json({
+                message: "News not found"
+            });
+        }
+
+        const alreadyLiked = news.likes.includes(userId);
+
+        const updatedNews = await newsModel.findByIdAndUpdate(
+            newsId,
+            alreadyLiked
+                ? { $pull: { likes: userId } }
+                : { $addToSet: { likes: userId } },
+            { returnDocument: 'after' }
+        ).populate('comments.user', 'username role')
+
+        return res.status(200).json({
+            message: alreadyLiked ? "Like removed" : "Like added",
+            data: sortedComment(updatedNews)
+        });
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json({
+            message: "Internal server error",
+            error: err.message
+        });
+    }
+});
+
+router.put('/editNewsComment/:newsId/:commentId', isLoggedIn, async (req, res) => {
+    try {
+        const { newsId, commentId } = req.params;
+        const { desc } = req.body;
+        const userId = req.user._id;
+
+        const news = await newsModel.findOneAndUpdate(
+            {
+                _id: newsId,
+                comments: {
+                    $elemMatch: {
+                        _id: commentId,
+                        user: userId
+                    }
+                }
+            },
+            {
+                $set: {
+                    "comments.$.desc": desc
+                }
+            },
+            { returnDocument: 'after' }
+        ).populate('comments.user', 'username role')
+
+        if (!news) {
+            return res.status(404).json({
+                message: "News or comment not found, or unauthorized"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Comment updated successfully",
+            data: sortedComment(news)
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            message: "Internal server error",
+            error: err.message
+        });
+    }
+});
+
+router.delete('/deleteNewsComment/:newsId/:commentId', isLoggedIn, async (req, res) => {
+    try {
+        const { newsId, commentId } = req.params;
+        const userId = req.user._id;
+
+        const news = await newsModel.findOneAndUpdate(
+            {
+                _id: newsId,
+                comments: {
+                    $elemMatch: {
+                        _id: commentId,
+                        user: userId
+                    }
+                }
+            },
+            {
+                $pull: {
+                    comments: {
+                        _id: commentId,
+                        user: userId
+                    }
+                }
+            },
+            { returnDocument: 'after' }
+        ).populate('comments.user', 'username role');
+
+        if (!news) {
+            return res.status(404).json({
+                message: "News or comment not found, or unauthorized"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Comment deleted successfully",
+            data: sortedComment(news)
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            message: "Internal server error",
+            error: err.message
+        });
+    }
+});
 
 module.exports = router

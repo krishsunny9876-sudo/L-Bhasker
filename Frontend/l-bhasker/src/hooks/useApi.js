@@ -133,6 +133,32 @@ export function useApi() {
         }
     }
 
+    async function editNews(obj, newsId) {
+        try {
+            setLoading(true)
+            const response = await api.put(`/news/editNews/${newsId}`,
+                obj
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function deleteNews(newsId) {
+        try {
+            setLoading(true)
+            const response = await api.delete(`/news/deleteNews/${newsId}`);
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
     async function getNews() {
         try {
             setLoading(true)
@@ -156,13 +182,51 @@ export function useApi() {
             throw err
         }
     }
-    
+
     async function newsCommentAdd(postId, desc) {
         try {
             setLoading(true)
             const response = await api.post(`/news/addNewsComment/${postId}`,
                 { desc }
             );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function newsLikeToggle(postId) {
+        try {
+            setLoading(true)
+            const response = await api.post(`/news/addNewsLike/${postId}`);
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function newsCommentEdit(postId, commentId, desc) {
+        try {
+            setLoading(true)
+            const response = await api.put(`/news/editNewsComment/${postId}/${commentId}`,
+                { desc }
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function newsCommentDelete(postId, commentId) {
+        try {
+            setLoading(true)
+            const response = await api.delete(`/news/deleteNewsComment/${postId}/${commentId}`);
             setLoading(false)
             return response.data.data
         } catch (err) {
@@ -184,8 +248,13 @@ export function useApi() {
         addUser,
         getAllUsers,
         addNews,
+        editNews,
+        deleteNews,
         getNews,
         newsImageGet,
-        newsCommentAdd
+        newsCommentAdd,
+        newsLikeToggle,
+        newsCommentEdit,
+        newsCommentDelete
     }
 }

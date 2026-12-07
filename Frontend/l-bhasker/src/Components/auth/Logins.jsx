@@ -1,6 +1,6 @@
 import { useState } from "react"
 import Buttons from "../utils/Buttons"
-import { Navigate, useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { useGlobal } from "../../hooks/useContext"
 import MessageShow from "../utils/MessageShow"
 import { useRef } from "react"
