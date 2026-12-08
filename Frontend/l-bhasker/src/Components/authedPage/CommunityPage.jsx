@@ -178,7 +178,7 @@ export default function CommunityPage() {
         </div>
       </div>}
 
-      <div className='w-full bg-black/70 fixed bottom-0 py-2 pb-6 rounded-t-[30px] translate-y-[30%] flex justify-center z-30'>
+      <div className='w-full bg-black/70 fixed bottom-0 py-2 pb-7 rounded-t-[30px] translate-y-[30%] flex justify-center z-30'>
         <div className='w-fit'>
           <Buttons texts='Create Post' color={'red'} methods={() => { setOpenForm(true) }} />
         </div>
