@@ -10,7 +10,7 @@ export default function MessageShow({
 }) {
     const colors = {
         black: 'bg-black',
-        green: 'bg-green-600',
+        green: 'bg-green-700',
         red: 'bg-red-600',
         purple: 'bg-purple-700'
     }

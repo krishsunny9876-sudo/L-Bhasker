@@ -192,10 +192,8 @@ export default function CommunityPage() {
               <div key={item._id}>
                 <div
                   onClick={() => {
-                    setPostCurrent({
-                      ...item,
-                      type: 'post'
-                    }); navigate('/media/postImage')
+                    setPostCurrent(item);
+                     navigate('/media/postImage')
                   }}
                   className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
                   <div className='flex justify-between items-center'>

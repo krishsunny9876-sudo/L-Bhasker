@@ -10,19 +10,25 @@ export default function PostImage() {
         setPostCurrent, newsLikeToggle,
         loading, newsImageGet,
         postImageGet, postLikeToggle } = useGlobal()
-        
+
     const [postImage, setPostImage] = useState(null)
+    const likeLimit = useRef(false)
     const [showMessage, setShowMessage] = useState(false)
     const message = useRef("Something went wrong!")
-    const likeLimit = useRef(false)
+    const color = useRef('red')
+
+    function infoMessage(text, colors) {
+        color.current = colors
+        message.current = text
+        setShowMessage(true)
+    }
 
     async function getNewsImage() {
         try {
             let data = await newsImageGet(postCurrent.newsImageId)
             setPostImage(data)
         } catch (err) {
-            message.current = "Image not there!"
-            setShowMessage(true)
+            infoMessage('Image Not There!', 'red')
         }
     }
 
@@ -41,8 +47,7 @@ export default function PostImage() {
                 likeLimit.current = false;
             }, 1000);
         } catch (err) {
-            message.current = "Image not there!"
-            setShowMessage(true)
+            infoMessage('Something went wrong!', 'red')
         }
     }
 
@@ -52,8 +57,7 @@ export default function PostImage() {
             let data = await postImageGet(postCurrent.postImageId)
             setPostImage(data)
         } catch (err) {
-            message.current = "Image not there!"
-            setShowMessage(true)
+            infoMessage('Image Not There!', 'red')
         }
     }
 
@@ -75,13 +79,13 @@ export default function PostImage() {
                 <div className="m-3">
                     <div className="w-full flex-col flex justify-center items-center">
                         <img src={postImage?.image || (postCurrent?.type === 'news' ? '/ComingSoon.jpg' : '/PostDefault.jpg')}
-                            alt={postCurrent.title}
+                            alt={postCurrent?.title}
                             className="rounded-md border-2 border-black min-[600px]:w-[600px] max-[600px]:w-full" />
                         <div className="flex items-center mt-2 ml-5 min-[600px]:w-[600px] max-[600px]:w-full">
-                            <h2 className="text-[25px] w-fit translate-y-[6px] mr-2 font-bold">{postCurrent.likes.length}</h2>
+                            <h2 className="text-[25px] w-fit translate-y-[6px] mr-2 font-bold">{postCurrent?.likes?.length}</h2>
                             <LuThumbsUp size={40} className="cursor-pointer"
-                                color={postCurrent.likes.includes(userCurrent._id) ? 'red' : "black"}
-                                fill={postCurrent.likes.includes(userCurrent._id) ? "red" : 'white'}
+                                color={postCurrent?.likes.includes(userCurrent._id) ? 'red' : "black"}
+                                fill={postCurrent?.likes.includes(userCurrent._id) ? "red" : 'white'}
                                 onClick={() => { likeToggle() }} />
                         </div>
                     </div>
@@ -89,7 +93,7 @@ export default function PostImage() {
                         <h2 className="font-bold text-[18px]">{postCurrent?.title}</h2>
                         <div className="mt-2">
                             <h2 className="font-bold text-gray-700">Description:</h2>
-                            <h2 className="text-[17px] bg-gray-300 rounded-md p-2">{postCurrent?.desc.length === 0 ? 'No Description' : postCurrent?.desc}</h2>
+                            <h2 className="text-[17px] bg-gray-300 rounded-md p-2">{postCurrent?.desc?.length === 0 ? 'No Description' : postCurrent?.desc}</h2>
                         </div>
                         <div className="flex gap-2 mt-2">
                             <h2 className="font-bold text-gray-700">Posted Date:</h2>

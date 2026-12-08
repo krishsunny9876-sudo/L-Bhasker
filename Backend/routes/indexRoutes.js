@@ -7,6 +7,7 @@ const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const generateToken = require("../utils/tokenGenerate")
 const registerRequest = require("../models/registerRequest")
+const newsModel = require("../models/newsModel")
 
 router.get("/", (req, res) => {
     res.send("Index Router is working!")
@@ -14,6 +15,18 @@ router.get("/", (req, res) => {
 
 router.get("/landing", async (req, res) => {
     try {
+        await newsModel.updateMany(
+            {},
+            {
+                $set: { type: "news" }
+            }
+        );
+        await postModel.updateMany(
+            {},
+            {
+                $set: { type: "post" }
+            }
+        );
         const token = req.cookies.token
         if (!token) {
             return res.status(401).json({

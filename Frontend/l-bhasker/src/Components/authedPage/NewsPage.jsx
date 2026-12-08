@@ -213,10 +213,8 @@ export default function NewsPage() {
               <div key={item._id}>
                 <div
                   onClick={() => {
-                    setPostCurrent({
-                      ...item,
-                      type: 'news'
-                    }); navigate('/media/postImage')
+                    setPostCurrent(item);
+                    navigate('/media/postImage')
                   }}
                   className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
                   <h2 className='text-[14px] font-bold text-purple-900'>{item.createdAt.slice(0, 10)}</h2>

@@ -1,6 +1,10 @@
 const mongoose = require("mongoose")
 
 const newsModel = mongoose.Schema({
+    type: {
+        type: String,
+        default: "news"
+    },
     title: {
         type: String,
         required: true

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { useGlobal } from "../../hooks/useContext";
 import Buttons from "./Buttons";
 import MessageShow from "./MessageShow";
@@ -17,6 +17,13 @@ export default function PostComments() {
     })
     const [showMessage, setShowMessage] = useState(false)
     const message = useRef("Something went wrong!")
+    const color = useRef('red')
+
+    function infoMessage(text, colors) {
+        color.current = colors
+        message.current = text
+        setShowMessage(true)
+    }
 
     async function deleteComment(commentId) {
         try {
@@ -26,11 +33,10 @@ export default function PostComments() {
             } else {
                 postUpdated = await postCommentDelete(postCurrent._id, commentId)
             }
-
             setPostCurrent(postUpdated)
+            infoMessage('Comment Deleted!', 'green')
         } catch (err) {
-            message.current = 'Something went wrong!'
-            setShowMessage(true)
+            infoMessage('Something went wrong!', 'red')
         }
     }
 
@@ -53,9 +59,9 @@ export default function PostComments() {
 
             setPostCurrent(postUpdated)
             setOpenForm(false)
+            infoMessage('Comment Updated!', 'green')
         } catch (err) {
-            message.current = 'Something went wrong!'
-            setShowMessage(true)
+            infoMessage('Something went wrong!', 'red')
         }
     }
 
@@ -87,19 +93,18 @@ export default function PostComments() {
                 }
                 setPostCurrent(postUpdated)
                 setCommentText(null)
+                infoMessage('Comment Added!', 'green')
             } catch (err) {
-                message.current = 'Something went wrong!'
-                setShowMessage(true)
+                infoMessage('Something went wrong!', 'red')
             }
         } else {
-            message.current = 'Please Provide Valid Details'
-            setShowMessage(true)
+            infoMessage('Please provide valid details!', 'red')
         }
     }
 
     return (
         <div>
-            <MessageShow show={showMessage} setBack={setShowMessage} message={message.current} color="red" />
+            <MessageShow show={showMessage} setBack={setShowMessage} message={message.current} color={color.current} />
             {openForm && <div className="fixed top-0 left-0 bg-black/50 w-[100%] h-[100%] z-50">
                 <div className="w-full h-full flex justify-center items-center">
                     <div className="p-4 bg-blue-300 rounded-[10px] relative">

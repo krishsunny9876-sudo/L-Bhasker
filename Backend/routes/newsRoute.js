@@ -201,7 +201,7 @@ router.delete('/deleteNews/:newsId', isLoggedIn, isAdmin, async (req, res) => {
 router.get('/getNews', isLoggedIn, async (req, res) => {
     try {
         const news = await newsModel.find()
-            .sort({ createdAt: -1 }).populate('comments.user', 'username _id role')
+            .sort({ createdAt: -1 }).populate('comments.user', 'username role')
 
         const formattedNews = news.map(item => ({
             _id: item._id,
@@ -211,6 +211,7 @@ router.get('/getNews', isLoggedIn, async (req, res) => {
             newsImageId: item.newsImageId,
             likes: item.likes,
             comments: item.comments,
+            type: item.type,
             image: item.image && item.imageType
                 ? `data:${item.imageType};base64,${item.image.toString('base64')}`
                 : null

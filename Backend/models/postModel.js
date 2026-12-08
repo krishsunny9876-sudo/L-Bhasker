@@ -1,6 +1,10 @@
 const mongoose = require("mongoose")
 
 const postModel = mongoose.Schema({
+    type: {
+        type: String,
+        default: "post"
+    },
     title: {
         type: String,
         required: true
