@@ -27,7 +27,7 @@ router.post('/addPost', isLoggedIn, upload.single('image'),
         try {
             const { title, desc } = req.body;
 
-            const actualImage = req.file;
+            const actualImage = req.file
 
             if (!title) {
                 return res.status(400).json({
@@ -44,17 +44,17 @@ router.post('/addPost', isLoggedIn, upload.single('image'),
                 });
             }
 
-            // Create news document
-            const news = await postModel.create({
+            // Create post document
+            const post = await postModel.create({
                 title,
                 desc: desc || '',
-                postImageId: actualImageId._id,
+                postImageId: actualImageId ? actualImageId._id : undefined,
                 user: req.user._id
             });
 
             res.status(201).json({
-                message: "News added successfully",
-                news
+                message: "post added successfully",
+                post
             });
 
         } catch (error) {
@@ -68,12 +68,12 @@ router.post('/addPost', isLoggedIn, upload.single('image'),
 
 router.get('/getPost', isLoggedIn, async (req, res) => {
     try {
-        const news = await postModel.find()
+        const post = await postModel.find()
             .sort({ createdAt: -1 }).populate('user', 'username role').populate('comments.user', 'username role');
 
         res.status(200).json({
             message: "Posts fetched successfully",
-            data: sortedComment(news)
+            data: sortedComment(post)
         });
 
     } catch (error) {
@@ -111,6 +111,173 @@ router.post('/getPostImage/:id', isLoggedIn, async (req, res) => {
     } catch (error) {
         res.status(500).json({
             message: error.message
+        });
+    }
+});
+
+router.post('/addPostLike/:postId', isLoggedIn, async (req, res) => {
+    try {
+        const { postId } = req.params;
+        const userId = req.user._id;
+
+        const post = await postModel.findById(postId);
+
+        if (!post) {
+            return res.status(404).json({
+                message: "post not found"
+            });
+        }
+
+        const alreadyLiked = post.likes.includes(userId);
+
+        const updatedPost = await postModel.findByIdAndUpdate(
+            postId,
+            alreadyLiked
+                ? { $pull: { likes: userId } }
+                : { $addToSet: { likes: userId } },
+            { returnDocument: 'after' }
+        ).populate('user', 'username role').populate('comments.user', 'username role');
+
+        return res.status(200).json({
+            message: alreadyLiked ? "Like removed" : "Like added",
+            data: sortedComment(updatedPost)
+        });
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json({
+            message: "Internal server error",
+            error: err.message
+        });
+    }
+});
+
+router.post('/addPostComment/:postId', isLoggedIn, async (req, res) => {
+    try {
+        const { postId } = req.params;
+        const { desc } = req.body;
+
+        if (!desc || !desc.trim()) {
+            return res.status(400).json({
+                message: "Comment cannot be empty"
+            });
+        }
+
+        const post = await postModel.findById(postId);
+
+        if (!post) {
+            return res.status(404).json({
+                message: "post article not found"
+            });
+        }
+
+        post.comments.push({
+            user: req.user._id,
+            desc: desc.trim()
+        });
+
+        await post.save();
+
+        await post.populate('user', 'username role');
+        await post.populate('comments.user', 'username role');
+
+        res.status(201).json({
+            message: "Comment added successfully",
+            data: sortedComment(post)
+        });
+
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({
+            message: error.message
+        });
+    }
+});
+
+router.put('/editPostComment/:postId/:commentId', isLoggedIn, async (req, res) => {
+    try {
+        const { postId, commentId } = req.params;
+        const { desc } = req.body;
+        const userId = req.user._id;
+
+        const post = await postModel.findOneAndUpdate(
+            {
+                _id: postId,
+                comments: {
+                    $elemMatch: {
+                        _id: commentId,
+                        user: userId
+                    }
+                }
+            },
+            {
+                $set: {
+                    "comments.$.desc": desc
+                }
+            },
+            { returnDocument: 'after' }
+        ).populate('user', 'username role').populate('comments.user', 'username role');
+
+        if (!post) {
+            return res.status(404).json({
+                message: "post or comment not found, or unauthorized"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Comment updated successfully",
+            data: sortedComment(post)
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            message: "Internal server error",
+            error: err.message
+        });
+    }
+});
+
+router.delete('/deletePostComment/:postId/:commentId', isLoggedIn, async (req, res) => {
+    try {
+        const { postId, commentId } = req.params;
+        const userId = req.user._id;
+
+        const post = await postModel.findOneAndUpdate(
+            {
+                _id: postId,
+                comments: {
+                    $elemMatch: {
+                        _id: commentId,
+                        user: userId
+                    }
+                }
+            },
+            {
+                $pull: {
+                    comments: {
+                        _id: commentId,
+                        user: userId
+                    }
+                }
+            },
+            { returnDocument: 'after' }
+        ).populate('user', 'username role').populate('comments.user', 'username role');
+
+        if (!post) {
+            return res.status(404).json({
+                message: "post or comment not found, or unauthorized"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Comment deleted successfully",
+            data: sortedComment(post)
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            message: "Internal server error",
+            error: err.message
         });
     }
 });

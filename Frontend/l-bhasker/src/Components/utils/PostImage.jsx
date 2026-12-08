@@ -6,7 +6,11 @@ import MessageShow from "./MessageShow";
 import { LuThumbsUp } from "react-icons/lu";
 
 export default function PostImage() {
-    const { userCurrent, postCurrent, setPostCurrent, newsLikeToggle, loading, newsImageGet, postImageGet } = useGlobal()
+    const { userCurrent, postCurrent,
+        setPostCurrent, newsLikeToggle,
+        loading, newsImageGet,
+        postImageGet, postLikeToggle } = useGlobal()
+        
     const [postImage, setPostImage] = useState(null)
     const [showMessage, setShowMessage] = useState(false)
     const message = useRef("Something went wrong!")
@@ -17,7 +21,7 @@ export default function PostImage() {
             let data = await newsImageGet(postCurrent.newsImageId)
             setPostImage(data)
         } catch (err) {
-            message.current = "Image not fetched!"
+            message.current = "Image not there!"
             setShowMessage(true)
         }
     }
@@ -25,14 +29,19 @@ export default function PostImage() {
     async function likeToggle() {
         if (likeLimit.current) return;
         try {
-            let data = await newsLikeToggle(postCurrent._id)
+            let data;
+            if (postCurrent?.type === 'news') {
+                data = await newsLikeToggle(postCurrent._id)
+            } else {
+                data = await postLikeToggle(postCurrent._id)
+            }
             setPostCurrent(data)
             likeLimit.current = true;
             setTimeout(() => {
                 likeLimit.current = false;
             }, 1000);
         } catch (err) {
-            message.current = "Image not fetched!"
+            message.current = "Image not there!"
             setShowMessage(true)
         }
     }
@@ -43,7 +52,7 @@ export default function PostImage() {
             let data = await postImageGet(postCurrent.postImageId)
             setPostImage(data)
         } catch (err) {
-            message.current = "Image not fetched!"
+            message.current = "Image not there!"
             setShowMessage(true)
         }
     }

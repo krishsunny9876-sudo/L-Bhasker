@@ -261,10 +261,62 @@ export function useApi() {
         }
     }
 
-     async function postImageGet(id) {
+    async function postImageGet(id) {
         try {
             setLoading(true)
             const response = await api.post(`/post/getPostImage/${id}`);
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function postLikeToggle(postId) {
+        try {
+            setLoading(true)
+            const response = await api.post(`/post/addPostLike/${postId}`);
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function postCommentAdd(postId, desc) {
+        try {
+            setLoading(true)
+            const response = await api.post(`/post/addPostComment/${postId}`,
+                { desc }
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+     async function postCommentEdit(postId, commentId, desc) {
+        try {
+            setLoading(true)
+            const response = await api.put(`/post/editPostComment/${postId}/${commentId}`,
+                { desc }
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function postCommentDelete(postId, commentId) {
+        try {
+            setLoading(true)
+            const response = await api.delete(`/post/deletePostComment/${postId}/${commentId}`);
             setLoading(false)
             return response.data.data
         } catch (err) {
@@ -296,6 +348,10 @@ export function useApi() {
         newsCommentDelete,
         addPost,
         getPost,
-        postImageGet
+        postImageGet,
+        postLikeToggle,
+        postCommentAdd,
+        postCommentEdit,
+        postCommentDelete
     }
 }

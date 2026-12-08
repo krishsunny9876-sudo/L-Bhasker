@@ -37,6 +37,10 @@ const postModel = mongoose.Schema({
             desc: {
                 type: String,
                 required: true
+            },
+            createdAt: {
+                type: Date,
+                default: Date.now
             }
         }
     ]

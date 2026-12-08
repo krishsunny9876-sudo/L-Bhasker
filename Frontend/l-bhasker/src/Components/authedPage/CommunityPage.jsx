@@ -178,7 +178,7 @@ export default function CommunityPage() {
         </div>
       </div>}
 
-      <div className='w-full bg-black/70 fixed bottom-0 py-1 pb-5 rounded-t-[30px] translate-y-[30%] flex justify-center z-30'>
+      <div className='w-full bg-black/70 fixed bottom-0 py-2 pb-6 rounded-t-[30px] translate-y-[30%] flex justify-center z-30'>
         <div className='w-fit'>
           <Buttons texts='Create Post' color={'red'} methods={() => { setOpenForm(true) }} />
         </div>
@@ -195,10 +195,14 @@ export default function CommunityPage() {
                     setPostCurrent({
                       ...item,
                       type: 'post'
-                    }); navigate('/media/newsImage')
+                    }); navigate('/media/postImage')
                   }}
                   className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
-                  <h2 className='text-[14px] font-bold text-purple-900'>{item.createdAt.slice(0, 10)}</h2>
+                  <div className='flex justify-between items-center'>
+                    <h2 className='text-[15px] font-bold text-purple-900'><span className='text-[12px]'>Posted By:-</span>
+                      <span className='bg-yellow-300 p-0.5 px-1 ml-0.5 rounded-md'>{(item.user.username[0].toUpperCase() + item.user.username.slice(1).slice(0, 20))}</span></h2>
+                    <h2 className='text-[13px] font-bold text-purple-900'>{item.createdAt.slice(0, 10)}</h2>
+                  </div>
                   <h2 className='text-[20px] font-bold text-gray-800 w-[250px]'>{item.title.slice(0, 22)}{item.title.length > 22 && '...'}</h2>
 
                   <p className='mb-2 w-[250px]'>{item.desc.slice(0, 45)}{item.desc.length > 40 && '...'}</p>
@@ -217,7 +221,7 @@ export default function CommunityPage() {
                     </div>
                   </div>
                 </div>
-                {userCurrent.role === 'admin' &&
+                {(userCurrent.role === 'admin' || item.user._id === userCurrent._id) &&
                   <div className='flex w-full justify-around py-1 items-center rounded-b-md bg-gray-200'>
                     <h2 className='bg-yellow-600 p-0.5 px-1 rounded-md text-white cursor-pointer' onClick={() => {
                       setEditData(item.title, item.desc, item._id)

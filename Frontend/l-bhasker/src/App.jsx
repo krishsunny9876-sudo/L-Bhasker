@@ -34,7 +34,11 @@ function App() {
     newsLikeToggle,
     addPost,
     getPost,
-    postImageGet
+    postImageGet,
+    postLikeToggle,
+    postCommentAdd,
+    postCommentEdit,
+    postCommentDelete
   } = useApi()
 
   async function getGlobalAuth() {
@@ -89,7 +93,11 @@ function App() {
       newsLikeToggle,
       addPost,
       getPost,
-      postImageGet
+      postImageGet,
+      postLikeToggle,
+      postCommentAdd,
+      postCommentEdit,
+      postCommentDelete
     }}>
       {mainLoading ? <MainLoading /> :
         <>

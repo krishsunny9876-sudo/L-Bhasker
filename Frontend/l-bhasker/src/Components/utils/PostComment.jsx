@@ -4,7 +4,11 @@ import Buttons from "./Buttons";
 import MessageShow from "./MessageShow";
 
 export default function PostComments() {
-    const { userCurrent, postCurrent, setPostCurrent, newsCommentEdit, newsCommentAdd, newsCommentDelete } = useGlobal()
+    const { userCurrent, postCurrent,
+        setPostCurrent, newsCommentEdit,
+        newsCommentAdd, newsCommentDelete,
+        postCommentAdd, postCommentEdit,
+        postCommentDelete } = useGlobal()
     const [commentText, setCommentText] = useState(null)
     const [openForm, setOpenForm] = useState(false)
     const [editData, setEditData] = useState({
@@ -16,7 +20,13 @@ export default function PostComments() {
 
     async function deleteComment(commentId) {
         try {
-            let postUpdated = await newsCommentDelete(postCurrent._id, commentId)
+            let postUpdated
+            if (postCurrent?.type === 'news') {
+                postUpdated = await newsCommentDelete(postCurrent._id, commentId)
+            } else {
+                postUpdated = await postCommentDelete(postCurrent._id, commentId)
+            }
+
             setPostCurrent(postUpdated)
         } catch (err) {
             message.current = 'Something went wrong!'
@@ -34,7 +44,13 @@ export default function PostComments() {
 
     async function editComment(commentId, desc) {
         try {
-            let postUpdated = await newsCommentEdit(postCurrent._id, commentId, desc)
+            let postUpdated
+            if (postCurrent?.type === 'news') {
+                postUpdated = await newsCommentEdit(postCurrent._id, commentId, desc)
+            } else {
+                postUpdated = await postCommentEdit(postCurrent._id, commentId, desc)
+            }
+
             setPostCurrent(postUpdated)
             setOpenForm(false)
         } catch (err) {
@@ -63,7 +79,12 @@ export default function PostComments() {
     async function addComment() {
         if (commentText?.trim()) {
             try {
-                let postUpdated = await newsCommentAdd(postCurrent._id, commentText)
+                let postUpdated
+                if (postCurrent?.type === 'news') {
+                    postUpdated = await newsCommentAdd(postCurrent._id, commentText)
+                } else {
+                    postUpdated = await postCommentAdd(postCurrent._id, commentText)
+                }
                 setPostCurrent(postUpdated)
                 setCommentText(null)
             } catch (err) {
