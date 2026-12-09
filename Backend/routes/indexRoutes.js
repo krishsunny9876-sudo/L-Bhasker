@@ -15,18 +15,6 @@ router.get("/", (req, res) => {
 
 router.get("/landing", async (req, res) => {
     try {
-        await newsModel.updateMany(
-            {},
-            {
-                $set: { type: "news" }
-            }
-        );
-        await postModel.updateMany(
-            {},
-            {
-                $set: { type: "post" }
-            }
-        );
         const token = req.cookies.token
         if (!token) {
             return res.status(401).json({

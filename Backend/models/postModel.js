@@ -21,7 +21,7 @@ const postModel = mongoose.Schema({
     },
     postImageId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'newsImg'
+        ref: 'postImg'
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,

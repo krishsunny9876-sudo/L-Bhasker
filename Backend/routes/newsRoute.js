@@ -36,7 +36,7 @@ router.post('/addNews', isLoggedIn, isAdmin, upload.fields([
 
             if (themeImage && themeImage.size > 25 * 1024) {
                 return res.status(400).json({
-                    message: "Theme image must not exceed 100 KB"
+                    message: "Theme image must not exceed 25 KB"
                 });
             }
 
@@ -99,9 +99,9 @@ router.put('/editNews/:newsId', isLoggedIn, isAdmin, upload.fields([
         }
 
         // Validate theme image size
-        if (themeImage && themeImage.size > 100 * 1024) {
+        if (themeImage && themeImage.size > 25 * 1024) {
             return res.status(400).json({
-                message: "Theme image must not exceed 100 KB"
+                message: "Theme image must not exceed 25 KB"
             });
         }
 
@@ -351,6 +351,12 @@ router.put('/editNewsComment/:newsId/:commentId', isLoggedIn, async (req, res) =
         const { newsId, commentId } = req.params;
         const { desc } = req.body;
         const userId = req.user._id;
+
+        if (!desc || !desc.trim()) {
+            return res.status(400).json({
+                message: "Comment cannot be empty"
+            });
+        }
 
         const news = await newsModel.findOneAndUpdate(
             {

@@ -208,6 +208,12 @@ router.put('/editPostComment/:postId/:commentId', isLoggedIn, async (req, res) =
         const { desc } = req.body;
         const userId = req.user._id;
 
+        if (!desc || !desc.trim()) {
+            return res.status(400).json({
+                message: "Comment cannot be empty"
+            });
+        }
+
         const post = await postModel.findOneAndUpdate(
             {
                 _id: postId,
