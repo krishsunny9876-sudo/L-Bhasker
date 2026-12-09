@@ -4,6 +4,15 @@ import { api } from "../Api"
 export function useApi() {
     const [loading, setLoading] = useState(false)
 
+    async function checkUsername(username) {
+        try {
+            const response = await api.get(`/checkUsername/${username}`);
+            return response.data.data
+        } catch (err) {
+            return err.response.data.data
+        }
+    }
+
     async function globalAuth() {
         try {
             setLoading(true)
@@ -299,7 +308,7 @@ export function useApi() {
         }
     }
 
-     async function postCommentEdit(postId, commentId, desc) {
+    async function postCommentEdit(postId, commentId, desc) {
         try {
             setLoading(true)
             const response = await api.put(`/post/editPostComment/${postId}/${commentId}`,
@@ -325,8 +334,35 @@ export function useApi() {
         }
     }
 
+    async function editPost(obj, postId) {
+        try {
+            setLoading(true)
+            const response = await api.put(`/post/editPost/${postId}`,
+                obj
+            );
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
+    async function deletePost(postId) {
+        try {
+            setLoading(true)
+            const response = await api.delete(`/post/deletePost/${postId}`);
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            throw err
+        }
+    }
+
     return {
         loading,
+        checkUsername,
         globalAuth,
         loginUser,
         registerUser,
@@ -352,6 +388,8 @@ export function useApi() {
         postLikeToggle,
         postCommentAdd,
         postCommentEdit,
-        postCommentDelete
+        postCommentDelete,
+        editPost,
+        deletePost
     }
 }

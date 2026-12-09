@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import { LuMessageCircle } from "react-icons/lu"
 
 export default function CommunityPage() {
-  const { userCurrent, addPost, editNews, deleteNews, getPost, loading, setPostCurrent } = useGlobal()
+  const { userCurrent, addPost, editPost, deletePost, getPost, loading, setPostCurrent } = useGlobal()
   const [openForm, setOpenForm] = useState(false)
   const [image, setImage] = useState(null)
   const [objData, setObjData] = useState({
@@ -28,14 +28,13 @@ export default function CommunityPage() {
       setNewsData(data)
     } catch (err) {
       message.current = 'Something went wrong! Posts Not fetched'
-      console.log(err)
       setShowMessage(true)
     }
   }
 
-  async function deleteNewsById(id) {
+  async function deletePostById(id) {
     try {
-      let data = await deleteNews(id)
+      let data = await deletePost(id)
       getAllNews()
     } catch (err) {
       message.current = 'Something went wrong! Posts Not fetched'
@@ -59,7 +58,6 @@ export default function CommunityPage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    console.log("Form is Pressed!")
     if (objData.title.trim()) {
       try {
         const formData = new FormData()
@@ -71,7 +69,7 @@ export default function CommunityPage() {
         }
         let data;
         if (editNewsId) {
-          data = await editNews(formData, editNewsId)
+          data = await editPost(formData, editNewsId)
         } else {
           data = await addPost(formData)
         }
@@ -85,13 +83,11 @@ export default function CommunityPage() {
         setOpenForm(false)
       } catch (err) {
         message.current = 'Something went wrong!'
-        console.log(err)
         setShowMessage(true)
       }
     } else {
       message.current = 'Please provide valid details!'
       setShowMessage(true)
-      console.log("Data is not there!")
     }
   }
 
@@ -193,7 +189,7 @@ export default function CommunityPage() {
                 <div
                   onClick={() => {
                     setPostCurrent(item);
-                     navigate('/media/postImage')
+                    navigate('/media/postImage')
                   }}
                   className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
                   <div className='flex justify-between items-center'>
@@ -226,7 +222,7 @@ export default function CommunityPage() {
                     }}>Edit</h2>
                     <h2 className='bg-red-600 p-0.5 px-1 rounded-md text-white cursor-pointer'
                       onClick={() => {
-                        deleteNewsById(item._id)
+                        deletePostById(item._id)
                       }}>Delete</h2>
                   </div>
                 }
@@ -236,7 +232,7 @@ export default function CommunityPage() {
         </> :
           <h2 className='text-[18px] text-gray-800'>Not Posts Yet!</h2>}
       </div>
-      <div className='bg-red-200 flex justify-center py-2 mb-12 mt-2 font-bold'>
+      <div className='bg-red-200 flex justify-center py-2 mb-14 mt-2 font-bold'>
         Page 1 - 5
       </div>
     </div>

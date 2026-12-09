@@ -10,10 +10,34 @@ import BlockTop from "../utils/BlockTop";
 
 export default function Register() {
 
-  const { registerUser, loading, getAllRegRequest } = useGlobal()
+  const { registerUser, loading, getAllRegRequest, checkUsername } = useGlobal()
 
   const [savedKey, setSavedKey] = useState(Number(localStorage.getItem('key_Lbhasker')))
   const [allRequest, setAllRequest] = useState([])
+  const [tempData, setTempData] = useState({
+    username: '',
+    password: '',
+    email: ''
+  })
+  const [showMessage, setShowMessage] = useState(false)
+  const message = useRef("Something went wrong!")
+  const [showPass, setShowPass] = useState(false)
+  const navigate = useNavigate()
+  const interval = useRef()
+  const [isUserAvailable, setIsUserAvailable] = useState(null)
+  const [isValidUsername, setIsValidUsername] = useState(null)
+
+  function checkValidUsername(name) {
+    if (name.trim().length < 3 && name.trim().length !== 0) {
+      setIsValidUsername(false)
+      return;
+    }
+    if (name.trim().split(' ').length > 1) {
+      setIsValidUsername(false)
+      return;
+    }
+    setIsValidUsername(true)
+  }
 
   async function getRegRequests(params) {
     try {
@@ -25,21 +49,35 @@ export default function Register() {
     }
   }
 
+  async function checkName(name) {
+    let data;
+    try {
+      data = await checkUsername(name)
+      setIsUserAvailable(data)
+    } catch (err) {
+      data = err
+      setIsUserAvailable(data)
+    }
+  }
+
+  function deBounce(name) {
+    if (interval.current) {
+      clearTimeout(interval.current)
+    }
+
+    interval.current = setTimeout(() => {
+      checkName(name)
+    }, 500)
+  }
+
+  useEffect(() => {
+    checkValidUsername(tempData.username)
+    deBounce(tempData.username)
+  }, [tempData.username])
+
   useEffect(() => {
     getRegRequests()
-    console.log(savedKey)
   }, [savedKey])
-
-  const [tempData, setTempData] = useState({
-    username: '',
-    password: '',
-    email: ''
-  })
-  const [showMessage, setShowMessage] = useState(false)
-  const message = useRef("Something went wrong!")
-  const [showPass, setShowPass] = useState(false)
-
-  const navigate = useNavigate()
 
   function genKey() {
     let num = Math.floor(100000 + Math.random() * 900000);
@@ -91,18 +129,28 @@ export default function Register() {
               <MessageShow show={showMessage} setBack={setShowMessage} message={message.current} color="red" />
               <div className="w-full h-full flex flex-col justify-center items-center gap-5 mt-2">
                 <div className=" bg-cyan-200 p-5 w-fit border-20 border-green-200 rounded-md outline-2 outline-black">
-                  <h2 className="text-zinc-700 font-bold text-[20px] text-center mb-3">Register Account</h2>
+                  <h2 className="text-zinc-700 font-bold text-[20px] text-center mb-2">Register Account</h2>
                   <form onSubmit={!loading ? handleSubmit : undefined} className="flex flex-col justify-center items-center gap-4">
-                    <input type="text" placeholder='Username...'
-                      onChange={(e) => {
-                        setTempData(prev => ({
-                          ...prev,
-                          username: e.target.value.toLowerCase()
-                        }))
-                      }}
-                      value={tempData.name}
-                      required
-                      className='border-2 border-gray-500 bg-white rounded-[10px] p-0.5 pl-2 w-[200px]' />
+                    <div>
+                      <div className="h-[22px]">
+                        {isValidUsername === false &&
+                          <h2 className="text-red-600">Provide valid username</h2>}
+                        {(isUserAvailable === true && isValidUsername === true) &&
+                          <h2 className="text-green-800">username available</h2>}
+                        {(isUserAvailable === false && isValidUsername === true) &&
+                          <h2 className="text-red-600">username not available</h2>}
+                      </div>
+                      <input type="text" placeholder='Username...'
+                        onChange={(e) => {
+                          setTempData(prev => ({
+                            ...prev,
+                            username: e.target.value.toLowerCase()
+                          }))
+                        }}
+                        value={tempData.name}
+                        required
+                        className='border-2 border-gray-500 bg-white rounded-[10px] p-0.5 pl-2 w-[200px]' />
+                    </div>
                     <input type="email" placeholder='Email...'
                       onChange={(e) => {
                         setTempData(prev => ({

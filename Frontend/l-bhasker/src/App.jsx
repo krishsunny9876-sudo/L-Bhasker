@@ -14,6 +14,7 @@ function App() {
 
   const {
     loading,
+    checkUsername,
     globalAuth,
     loginUser,
     registerUser,
@@ -38,7 +39,9 @@ function App() {
     postLikeToggle,
     postCommentAdd,
     postCommentEdit,
-    postCommentDelete
+    postCommentDelete,
+    editPost,
+    deletePost
   } = useApi()
 
   async function getGlobalAuth() {
@@ -71,6 +74,7 @@ function App() {
     <UserContextProvider value={{
       userCurrent,
       loading,
+      checkUsername,
       setUserCurrent,
       loginUser,
       registerUser,
@@ -97,7 +101,9 @@ function App() {
       postLikeToggle,
       postCommentAdd,
       postCommentEdit,
-      postCommentDelete
+      postCommentDelete,
+      editPost,
+      deletePost
     }}>
       {mainLoading ? <MainLoading /> :
         <>

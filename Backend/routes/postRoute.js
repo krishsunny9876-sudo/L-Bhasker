@@ -282,4 +282,120 @@ router.delete('/deletePostComment/:postId/:commentId', isLoggedIn, async (req, r
     }
 });
 
+router.put('/editPost/:postId', isLoggedIn, upload.single('image'), async (req, res) => {
+    let postImageId;
+
+    try {
+        const { postId } = req.params;
+        const { title, desc } = req.body;
+
+        const actualImage = req.file
+
+        let post = undefined;
+
+        if (req.user.role === 'admin') {
+            post = await postModel.findById(postId);
+        } else {
+            post = await postModel.findOne({ _id: postId, user: req.user._id });
+        }
+
+        if (!post) {
+            return res.status(404).json({
+                message: "post not found"
+            });
+        }
+
+        // Prepare update object
+        const updateData = {};
+
+        if (title !== undefined) updateData.title = title;
+        if (desc !== undefined) updateData.desc = desc;
+
+        // Create new actual image if provided
+        if (actualImage) {
+            const newImage = await postImgModel.create({
+                image: actualImage.buffer,
+                imageType: actualImage.mimetype
+            });
+
+            postImageId = newImage._id;
+            updateData.postImageId = postImageId;
+        }
+
+        // Update post document
+        const updatedPost = await postModel.findByIdAndUpdate(
+            postId,
+            { $set: updateData },
+            { returnDocument: 'after', runValidators: true }
+        );
+
+        if (!updatedPost) {
+            throw new Error("post update failed");
+        }
+
+        // Delete old image after successful update
+        if (actualImage && post.postImageId) {
+            await postImgModel.findByIdAndDelete(post.postImageId);
+        }
+
+        return res.status(200).json({
+            message: "post updated successfully",
+            data: updatedPost
+        });
+
+    } catch (error) {
+
+        console.log(error)
+
+        // Cleanup newly created image if post update fails
+        if (postImageId) {
+            await postImgModel.findByIdAndDelete(postImageId).catch(console.error);
+        }
+
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+});
+
+router.delete('/deletepost/:postId', isLoggedIn, async (req, res) => {
+    try {
+        const { postId } = req.params;
+
+        let post = undefined;
+
+        if (req.user.role === 'admin') {
+            post = await postModel.findById(postId);
+        } else {
+            post = await postModel.findOne({ _id: postId, user: req.user._id });
+        }
+
+        if (!post) {
+            return res.status(404).json({
+                message: "post not found"
+            });
+        }
+
+        // Delete actual image if it exists
+        if (post.postImageId) {
+            await postImgModel.findByIdAndDelete(post.postImageId);
+        }
+
+        // Delete post document
+        await postModel.findByIdAndDelete(postId);
+
+        return res.status(200).json({
+            message: "post deleted successfully"
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            message: "Internal server error",
+            error: error.message
+        });
+    }
+});
+
 module.exports = router

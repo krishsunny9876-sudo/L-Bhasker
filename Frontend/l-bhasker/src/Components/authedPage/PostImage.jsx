@@ -1,5 +1,5 @@
-import PostComments from '../utils/PostComment'
-import PostImage from '../utils/PostImage'
+import PostComments from '../utils/PostCommentSection'
+import PostImage from '../utils/PostImageSection'
 
 export default function NewsImage() {
   return (

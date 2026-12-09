@@ -4,7 +4,7 @@ const router = express.Router()
 
 router.get("/allRequest", async (req, res) => {
     try {
-        const requests = await registerRequest.find().select("key status email")
+        const requests = await registerRequest.find().select("key status email username")
         res.status(200).json({
             message: "Requests Fetched successfully!",
             data: requests

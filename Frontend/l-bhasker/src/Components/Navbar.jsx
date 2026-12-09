@@ -49,13 +49,13 @@ export default function Navbar() {
                     </div>
                 </div>
             </div>}
-            
+
             <div>
                 <MessageShow instant={loading} message='Please wait...' />
                 <MessageShow show={showMessage} setBack={setShowMessage} message='Something went wrong!' />
-                <div className="navbar w-[100vw] border-0 border-b-6 border-black flex items-center justify-between flex-wrap">
+                <div className="navbar w-[100vw] border-0 border-b-6 border-black flex items-center justify-between flex-wrap max-[1000px]:justify-center">
                     <img src={image} alt="navbar-Image" className='w-[450px]' />
-                    <div className={`flex justify-around items-center ${!userCurrent ? 'w-[450px]' : 'w-[550px]'} text-[20px]`}>
+                    <div className={`flex justify-around items-center ${!userCurrent ? 'w-[450px]' : 'w-[550px]'} text-[20px] max-[1000px]:mt-2 ${userCurrent?.role === 'admin' && 'max-[450px]:text-[14px]'}`}>
                         <NavLink className={({ isActive }) => `${isActive ? 'rounded-md p-0.5 px-2 bg-gray-700 text-white' : 'text-red-900'} font-bold flex justify-center items-center gap-1`} to={''} end>
                             <FaHouse size={20} /> Home</NavLink>
                         {!userCurrent ?

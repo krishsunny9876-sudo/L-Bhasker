@@ -77,7 +77,7 @@ router.post("/register", async (req, res) => {
             password
         });
 
-        if (error) {
+        if (error || username.trim().split(' ').length > 1) {
             return res.status(400).json({
                 message: "Please provide valid details!"
             });
@@ -199,4 +199,35 @@ router.post("/logout", async (req, res) => {
     })
 })
 
+router.get('/checkUsername/:username', async (req, res) => {
+    try {
+        const { username } = req.params;
+
+        if (username.length < 3) {
+            return res.status(400).json({
+                message: "Username must have atleast 3 chracters",
+                data: null
+            });
+        }
+
+        const checkedName = await userModel.findOne({ username })
+
+        if (checkedName) {
+            return res.status(409).json({
+                "message": "Username is already taken!",
+                "data": false
+            })
+        } else {
+            return res.status(200).json({
+                "message": "Username is available",
+                "data": true
+            })
+        }
+    } catch (err) {
+        return res.status(500).json({
+            message: "Something went wrong!",
+            data: null
+        });
+    }
+})
 module.exports = router

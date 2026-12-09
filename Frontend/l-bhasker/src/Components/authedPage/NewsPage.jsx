@@ -253,6 +253,9 @@ export default function NewsPage() {
         </> :
           <h2 className='text-[18px] text-gray-800'>Not News Yet!</h2>}
       </div>
+      <div className='bg-red-200 flex justify-center py-2 mb-2 mt-2 font-bold'>
+        Page 1 - 5
+      </div>
     </div>
   )
 }

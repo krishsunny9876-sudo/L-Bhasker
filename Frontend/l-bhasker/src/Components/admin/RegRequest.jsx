@@ -42,7 +42,11 @@ export default function RegRequest() {
                 {allRequest.map((req) => {
                     return (
                         <div key={req.key} className='mt-2'>
-                            <div className='flex justify-around w-[300px] bg-gray-600 text-white text-[18px] rounded-t-md'>
+                            <div className='flex justify-between p-0.5 w-[350px] bg-gray-600 text-white text-[14px] rounded-t-md max-[400px]:text-[12px] max-[400px]:w-[300px]'>
+                                 <div className='text-center'>
+                                    <h2 className='font-bold text-sky-200'>Username</h2>
+                                    <h2>{req.username}</h2>
+                                </div>
                                 <div className='text-center'>
                                     <h2 className='font-bold text-sky-200'>Email</h2>
                                     <h2>{req.email}</h2>
