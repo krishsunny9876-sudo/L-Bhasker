@@ -24,7 +24,7 @@ export default function CommunityPage() {
   const navigate = useNavigate()
   const [pageNo, setPageNo] = useState(1)
   const [totalPage, setTotalPage] = useState(1)
-  const limit = 3;
+  const limit = 6;
   const targetDiv = useRef(null);
 
   function handleFocus() {
