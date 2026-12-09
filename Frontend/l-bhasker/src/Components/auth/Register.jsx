@@ -117,7 +117,7 @@ export default function Register() {
           {allRequest.some(req => req.key === savedKey) ? <div className="w-full h-full flex justify-center max-[1100px]:ml-3">
             {allRequest.filter((req) => (req.key === savedKey))[0].status === 'pending' ? <h2
               className="font-bold text-gray-800 mt-4 text-[20px]">
-              Registration request submitted! Please notify the admin for approval. Your request <span className="text-red-600">expires</span> automatically after <span className="text-red-600">10 minutes.</span></h2> :
+              Registration request submitted! Please notify the admin for approval. Your request <span className="text-red-600">expires</span> automatically after <span className="text-red-600">1 hour.</span></h2> :
               <h2 className="font-bold text-gray-800 mt-4 text-[20px]">Your registration request has been approved! You can
                 <span className="text-blue-600 border-0 border-b-2 border-blue-600 cursor-pointer" onClick={() => {
                   navigate('/login')

@@ -35,7 +35,7 @@ const registerRequestModel = mongoose.Schema({
 registerRequestModel.index(
     { createdAt: 1 },
     {
-        expireAfterSeconds: 600,
+        expireAfterSeconds: 60 * 60,
         partialFilterExpression: {
             status: "pending"
         }
