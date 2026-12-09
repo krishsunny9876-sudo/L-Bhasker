@@ -198,10 +198,15 @@ router.delete('/deleteNews/:newsId', isLoggedIn, isAdmin, async (req, res) => {
     }
 });
 
-router.get('/getNews', isLoggedIn, async (req, res) => {
+router.get('/getNews/:page/:limit', isLoggedIn, async (req, res) => {
     try {
+        const page = req.params.page || 1;
+        const limit = req.params.limit || 3;
+        const skip = (page - 1) * limit
+        const totalPages = await newsModel.countDocuments()
+
         const news = await newsModel.find()
-            .sort({ createdAt: -1 }).populate('comments.user', 'username role')
+            .sort({ createdAt: -1 }).skip(skip).limit(limit).populate('comments.user', 'username role')
 
         const formattedNews = news.map(item => ({
             _id: item._id,
@@ -219,10 +224,14 @@ router.get('/getNews', isLoggedIn, async (req, res) => {
 
         res.status(200).json({
             message: "News fetched successfully",
-            data: sortedComment(formattedNews)
+            data: {
+                data: sortedComment(formattedNews),
+                total: Math.ceil(totalPages / limit)
+            }
         });
 
     } catch (error) {
+        console.log(error)
         res.status(500).json({
             message: error.message
         });

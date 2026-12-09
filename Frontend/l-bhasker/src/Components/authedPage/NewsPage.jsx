@@ -7,6 +7,7 @@ import { useRef } from 'react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LuMessageCircle } from "react-icons/lu"
+import PageFooter from '../utils/PageFooter'
 
 export default function NewsPage() {
   const { userCurrent, addNews, editNews, deleteNews, getNews, loading, setPostCurrent } = useGlobal()
@@ -22,11 +23,37 @@ export default function NewsPage() {
   const message = useRef("Something went wrong!")
   const [newsData, setNewsData] = useState([])
   const navigate = useNavigate()
+  const [pageNo, setPageNo] = useState(1)
+  const [totalPage, setTotalPage] = useState(1)
+  const limit = 3;
+  const targetDiv = useRef(null);
+
+  function handleFocus() {
+    targetDiv.current.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end'
+    });
+  }
+
+  const increasePage = () => {
+    if (pageNo >= totalPage) return;
+    setPageNo((prev) => (prev + 1))
+  }
+
+  function setSpecificPage(num) {
+    setPageNo(num)
+  }
+
+  const decreasePage = () => {
+    if (pageNo <= 1) return;
+    setPageNo((prev) => (prev - 1))
+  }
 
   async function getAllNews() {
     try {
-      let data = await getNews()
-      setNewsData(data)
+      let data = await getNews(pageNo, limit)
+      setTotalPage(data.total)
+      setNewsData(data.data)
     } catch (err) {
       message.current = 'Something went wrong! News Not fetched'
       console.log(err)
@@ -47,7 +74,8 @@ export default function NewsPage() {
 
   useEffect(() => {
     getAllNews()
-  }, [])
+    handleFocus()
+  }, [pageNo])
 
   function setEditData(title, desc, newsId) {
     setObjData({
@@ -205,8 +233,8 @@ export default function NewsPage() {
         <div className='w-fit m-2'>
           <Buttons texts='Add News+' methods={() => { setOpenForm(true) }} />
         </div>}
-      <div className='flex flex-col justify-center items-center w-full mt-4'>
-        <h2 className='text-[20px] font-bold text-gray-800'>Total News({newsData.length})</h2>
+      <div className='flex flex-col justify-center items-center w-full mt-2'>
+        <h2 className='text-[20px] font-bold text-gray-800 mb-2' ref={targetDiv}>Latest News</h2>
         {newsData.length > 0 ? <>
           <div className='flex flex-wrap gap-5 w-full mt-1 justify-center'>
             {newsData.map(item => (
@@ -253,8 +281,8 @@ export default function NewsPage() {
         </> :
           <h2 className='text-[18px] text-gray-800'>Not News Yet!</h2>}
       </div>
-      <div className='bg-red-200 flex justify-center py-2 mb-2 mt-2 font-bold'>
-        Page 1 - 5
+      <div className='my-8'>
+        <PageFooter increasePage={increasePage} decreasePage={decreasePage} pageNo={pageNo} totalPage={totalPage} setSpecificPage={setSpecificPage} />
       </div>
     </div>
   )

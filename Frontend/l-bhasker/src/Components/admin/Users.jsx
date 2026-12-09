@@ -41,7 +41,7 @@ export default function Users() {
                 <h2 className='text-[20px] text-gray-700 font-extrabold'>Users({allUsers.length})</h2>
                 {allUsers.map((req) => {
                     return (
-                        <div key={req.key} className='mt-2'>
+                        <div key={req._id} className='mt-2'>
                             <div className='flex justify-around w-[300px] bg-gray-600 text-white text-[18px] rounded-t-md'>
                                 <div className='text-center'>
                                     <h2 className='font-bold text-sky-200'>Username</h2>

@@ -168,10 +168,10 @@ export function useApi() {
         }
     }
 
-    async function getNews() {
+    async function getNews(pageNo, limit) {
         try {
             setLoading(true)
-            const response = await api.get("/news/getNews");
+            const response = await api.get(`/news/getNews/${pageNo}/${limit}`);
             setLoading(false)
             return response.data.data
         } catch (err) {
@@ -258,10 +258,10 @@ export function useApi() {
         }
     }
 
-    async function getPost() {
+    async function getPost(pageNo, limit) {
         try {
             setLoading(true)
-            const response = await api.get("/post/getPost");
+            const response = await api.get(`/post/getPost/${pageNo}/${limit}`);
             setLoading(false)
             return response.data.data
         } catch (err) {

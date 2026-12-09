@@ -66,14 +66,22 @@ router.post('/addPost', isLoggedIn, upload.single('image'),
     }
 );
 
-router.get('/getPost', isLoggedIn, async (req, res) => {
+router.get('/getPost/:page/:limit', isLoggedIn, async (req, res) => {
     try {
+        const page = req.params.page || 1;
+        const limit = req.params.limit || 3;
+        const skip = (page - 1) * limit
+        const totalPages = await postModel.countDocuments()
+
         const post = await postModel.find()
-            .sort({ createdAt: -1 }).populate('user', 'username role').populate('comments.user', 'username role');
+            .sort({ createdAt: -1 }).skip(skip).limit(limit).populate('user', 'username role').populate('comments.user', 'username role');
 
         res.status(200).json({
             message: "Posts fetched successfully",
-            data: sortedComment(post)
+            data: {
+                data: sortedComment(post),
+                total: Math.ceil(totalPages / limit)
+            }
         });
 
     } catch (error) {
