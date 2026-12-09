@@ -56,7 +56,7 @@ export default function RegRequest() {
                                     <h2>{req.status}</h2>
                                 </div>
                             </div>
-                            {req.status === 'pending' && <div className='flex justify-around w-[300px] py-0.5 bg-gray-300 text-[18px] rounded-b-md'>
+                            {req.status === 'pending' && <div className='flex justify-around w-[350px] py-0.5 bg-gray-300 text-[18px] rounded-b-md max-[400px]:w-[300px]'>
                                 <h2 className='font-bold text-[18px] text-center p-0.5 px-2 bg-green-600
                                  text-white rounded-md cursor-pointer' onClick={() => {
                                         addNewUser(req.key)
