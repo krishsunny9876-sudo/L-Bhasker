@@ -279,7 +279,7 @@ export default function NewsPage() {
             ))}
           </div>
         </> :
-          <h2 className='text-[18px] text-gray-800'>Not News Yet!</h2>}
+          <h2 className='text-[18px] text-gray-800'>No News Yet!</h2>}
       </div>
       <div className='my-8'>
         <PageFooter increasePage={increasePage} decreasePage={decreasePage} pageNo={pageNo} totalPage={totalPage} setSpecificPage={setSpecificPage} />

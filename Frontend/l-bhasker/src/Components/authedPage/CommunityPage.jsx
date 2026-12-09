@@ -273,7 +273,7 @@ export default function CommunityPage() {
             ))}
           </div>
         </> :
-          <h2 className='text-[18px] text-gray-800'>Not Posts Yet!</h2>}
+          <h2 className='text-[18px] text-gray-800'>No Posts Yet!</h2>}
       </div>
       <div className='mb-20 mt-8'>
         <PageFooter increasePage={increasePage} decreasePage={decreasePage} pageNo={pageNo} totalPage={totalPage} setSpecificPage={setSpecificPage} />
