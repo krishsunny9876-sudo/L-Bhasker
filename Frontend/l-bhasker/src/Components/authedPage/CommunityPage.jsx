@@ -119,6 +119,21 @@ export default function CommunityPage() {
     }
   }
 
+  function filterDataComments(data) {
+    let createrComment = data.comments.filter((comment) => (comment.user._id === data.user._id))
+    let leftComments = data.comments.filter((comment) => (comment.user._id !== data.user._id))
+    let filterComment = [
+      ...createrComment,
+      ...leftComments
+    ]
+    let tempData = {
+      ...data,
+      comments: filterComment
+    }
+
+    return tempData
+  }
+
   return (
     <div>
       <BlockTop enable={loading} />
@@ -216,7 +231,7 @@ export default function CommunityPage() {
               <div key={item._id}>
                 <div
                   onClick={() => {
-                    setPostCurrent(item);
+                    setPostCurrent(filterDataComments(item));
                     navigate('/media/postImage')
                   }}
                   className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>

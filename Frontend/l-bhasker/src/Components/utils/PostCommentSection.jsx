@@ -33,7 +33,7 @@ export default function PostComments() {
             } else {
                 postUpdated = await postCommentDelete(postCurrent._id, commentId)
             }
-            setPostCurrent(postUpdated)
+            setPostCurrent(filterDataComments(postUpdated))
             infoMessage('Comment Deleted!', 'green')
         } catch (err) {
             infoMessage('Something went wrong!', 'red')
@@ -57,7 +57,7 @@ export default function PostComments() {
                 postUpdated = await postCommentEdit(postCurrent._id, commentId, desc)
             }
 
-            setPostCurrent(postUpdated)
+            setPostCurrent(filterDataComments(postUpdated))
             setOpenForm(false)
             infoMessage('Comment Updated!', 'green')
         } catch (err) {
@@ -82,6 +82,21 @@ export default function PostComments() {
         return `${formattedTime} ${formattedDate}`
     }
 
+    function filterDataComments(data) {
+        let createrComment = data.comments.filter((comment) => (comment.user._id === postCurrent.user._id))
+        let leftComments = data.comments.filter((comment) => (comment.user._id !== postCurrent.user._id))
+        let filterComment = [
+            ...createrComment,
+            ...leftComments
+        ]
+        let tempData = {
+            ...data,
+            comments: filterComment
+        }
+
+        return tempData
+    }
+
     async function addComment() {
         if (commentText?.trim()) {
             try {
@@ -91,7 +106,7 @@ export default function PostComments() {
                 } else {
                     postUpdated = await postCommentAdd(postCurrent._id, commentText)
                 }
-                setPostCurrent(postUpdated)
+                setPostCurrent(filterDataComments(postUpdated))
                 setCommentText(null)
                 infoMessage('Comment Added!', 'green')
             } catch (err) {
@@ -153,9 +168,9 @@ export default function PostComments() {
                             {
                                 postCurrent?.comments?.map((obj) => (
                                     <div key={obj._id}>
-                                        <div className="p-2 bg-red-50 border-2 border-red-400 rounded-md w-[600px] max-[600px]:w-[100%]">
+                                        <div className={`p-2 bg-red-50 border-2 rounded-md ${(obj.user._id === postCurrent?.user?._id) ? 'border-blue-400' : 'border-red-400'} w-[600px] max-[600px]:w-[100%]`}>
                                             <div className="flex justify-between mb-2">
-                                                <h2 className={`text-[16px] text-white rounded-md pb-0.5 pt-0 px-1 ${obj.user.role === 'admin' ? 'bg-blue-600' : 'bg-pink-600'}`}>{obj.user.username}</h2>
+                                                <h2 className={`text-[16px] text-white rounded-md pb-0.5 pt-0 px-1 ${(obj.user._id === postCurrent?.user?._id) ? 'bg-blue-600' : ((obj.user.role === 'admin') ? 'bg-green-600' : 'bg-pink-600')}`}>{obj.user.username}</h2>
                                                 <h2 className="text-gray-700 text-[14px] max-[350px]:text-[12px]">{getDateTime(obj.createdAt)}</h2>
                                             </div>
                                             <h2 className="mt-1">{obj.desc}</h2>

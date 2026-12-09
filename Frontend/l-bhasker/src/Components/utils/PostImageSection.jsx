@@ -32,6 +32,21 @@ export default function PostImage() {
         }
     }
 
+    function filterDataComments(data) {
+        let createrComment = data.comments.filter((comment) => (comment.user._id === postCurrent.user._id))
+        let leftComments = data.comments.filter((comment) => (comment.user._id !== postCurrent.user._id))
+        let filterComment = [
+            ...createrComment,
+            ...leftComments
+        ]
+        let tempData = {
+            ...data,
+            comments: filterComment
+        }
+
+        return tempData
+    }
+
     async function likeToggle() {
         if (likeLimit.current) return;
         try {
@@ -41,7 +56,7 @@ export default function PostImage() {
             } else {
                 data = await postLikeToggle(postCurrent._id)
             }
-            setPostCurrent(data)
+            setPostCurrent(filterDataComments(data))
             likeLimit.current = true;
             setTimeout(() => {
                 likeLimit.current = false;
