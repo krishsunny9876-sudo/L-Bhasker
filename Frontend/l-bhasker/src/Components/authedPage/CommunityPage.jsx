@@ -237,7 +237,8 @@ export default function CommunityPage() {
                   className='bg-gray-300 p-2 cursor-pointer rounded-md border-2 border-gray-800 w-fit'>
                   <div className='flex justify-between items-center'>
                     <h2 className='text-[15px] font-bold text-purple-900'><span className='text-[12px]'>Posted By:-</span>
-                      <span className='bg-yellow-300 p-0.5 px-1 ml-0.5 rounded-md'>{(item.user.username[0].toUpperCase() + item.user.username.slice(1).slice(0, 20))}</span></h2>
+                      <span className='bg-yellow-300 p-0.5 px-1 ml-0.5 rounded-md'>
+                        {(item.user.username[0].toUpperCase() + item.user.username.slice(1).slice(0, 9))}{item.user.username.length>10 && '...'}</span></h2>
                     <h2 className='text-[13px] font-bold text-purple-900'>{item.createdAt.slice(0, 10)}</h2>
                   </div>
                   <h2 className='text-[20px] font-bold text-gray-800 w-[250px]'>{item.title.slice(0, 22)}{item.title.length > 22 && '...'}</h2>

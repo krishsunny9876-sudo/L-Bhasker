@@ -110,6 +110,10 @@ export default function PostImage() {
                             <h2 className="font-bold text-gray-700">Description:</h2>
                             <h2 className="text-[17px] bg-gray-300 rounded-md p-2">{postCurrent?.desc?.length === 0 ? 'No Description' : postCurrent?.desc}</h2>
                         </div>
+                        {postCurrent?.type === 'post' && <div className="flex gap-2 mt-2">
+                            <h2 className="font-bold text-gray-700">Posted By:</h2>
+                            <h2 className="wrap-break-word">{postCurrent?.user.username[0].toUpperCase() + postCurrent?.user.username.slice(1)}</h2>
+                        </div>}
                         <div className="flex gap-2 mt-2">
                             <h2 className="font-bold text-gray-700">Posted Date:</h2>
                             <h2>{postCurrent?.createdAt.slice(0, 10)}</h2>
