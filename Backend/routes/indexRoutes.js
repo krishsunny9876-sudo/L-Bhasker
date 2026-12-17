@@ -194,7 +194,7 @@ router.get('/checkUsername/:username', async (req, res) => {
         if (username.length < 3) {
             return res.status(400).json({
                 message: "Username must have atleast 3 chracters",
-                data: null
+                data: ''
             });
         }
 

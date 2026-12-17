@@ -93,7 +93,7 @@ export function useApi() {
     async function getAllRegRequest() {
         try {
             setLoading(true)
-            const response = await api.get("/request/allRequest");
+            const response = await api.get('/request/allRequest');
             setLoading(false)
             return response.data.data
         } catch (err) {
@@ -101,6 +101,19 @@ export function useApi() {
             throw err
         }
     }
+
+    async function checkRegRequest(keys) {
+        try {
+            setLoading(true)
+            const response = await api.get(`/request/checkRequest/${keys}`);
+            setLoading(false)
+            return response.data.data
+        } catch (err) {
+            setLoading(false)
+            return err.response.data.data
+        }
+    }
+
 
     async function addUser(obj) {
         try {
@@ -370,6 +383,7 @@ export function useApi() {
         checkdevAdmin,
         registerAdmin,
         getAllRegRequest,
+        checkRegRequest,
         registerAdmin,
         addUser,
         getAllUsers,

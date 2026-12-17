@@ -358,9 +358,6 @@ router.put('/editPost/:postId', isLoggedIn, upload.single('image'), async (req, 
         });
 
     } catch (error) {
-
-        console.log(error)
-
         // Cleanup newly created image if post update fails
         if (postImageId) {
             await postImgModel.findByIdAndDelete(postImageId).catch(console.error);

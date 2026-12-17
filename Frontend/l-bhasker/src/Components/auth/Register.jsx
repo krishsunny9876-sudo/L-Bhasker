@@ -10,10 +10,10 @@ import BlockTop from "../utils/BlockTop";
 
 export default function Register() {
 
-  const { registerUser, loading, getAllRegRequest, checkUsername } = useGlobal()
+  const { registerUser, loading, checkRegRequest, checkUsername } = useGlobal()
 
-  const [savedKey, setSavedKey] = useState(Number(localStorage.getItem('key_Lbhasker')))
-  const [allRequest, setAllRequest] = useState([])
+  const [savedKey, setSavedKey] = useState(Number(localStorage.getItem('key_Lbhasker')) || 0)
+  const [checkRequest, setCheckRequest] = useState('')
   const [tempData, setTempData] = useState({
     username: '',
     password: '',
@@ -39,13 +39,12 @@ export default function Register() {
     setIsValidUsername(true)
   }
 
-  async function getRegRequests(params) {
+  async function checkRegRequests() {
     try {
-      let data = await getAllRegRequest()
-      setAllRequest(data)
+      let data = await checkRegRequest(savedKey)
+      setCheckRequest(data)
     } catch (err) {
-      console.log(err)
-      setAllRequest(null)
+      setCheckRequest(err)
     }
   }
 
@@ -76,7 +75,7 @@ export default function Register() {
   }, [tempData.username])
 
   useEffect(() => {
-    getRegRequests()
+    checkRegRequests()
   }, [savedKey])
 
   function genKey() {
@@ -110,14 +109,15 @@ export default function Register() {
   return (
     <>
       <BlockTop enable={loading} />
-      {allRequest == null ? <>
+      {checkRequest == null ? <>
         <Navigate to={'/NotFound'} replace />
       </>
         : <div>
-          {allRequest.some(req => req.key === savedKey) ? <div className="w-full h-full flex justify-center max-[1100px]:ml-3">
-            {allRequest.filter((req) => (req.key === savedKey))[0].status === 'pending' ? <h2
+          {checkRequest ? <div className="w-full h-full flex justify-center max-[1100px]:ml-3">
+            {checkRequest === 'pending' ? <h2
               className="font-bold text-gray-800 mt-4 text-[20px]">
-              Registration request submitted! Please notify the admin for approval. Your request <span className="text-red-600">expires</span> automatically after <span className="text-red-600">1 hour.</span></h2> :
+              Registration request submitted! Please notify the admin for approval. Your request
+              <span className="text-red-600">expires</span> automatically after <span className="text-red-600">1 hour.</span></h2> :
               <h2 className="font-bold text-gray-800 mt-4 text-[20px]">Your registration request has been approved! You can
                 <span className="text-blue-600 border-0 border-b-2 border-blue-600 cursor-pointer" onClick={() => {
                   navigate('/login')
