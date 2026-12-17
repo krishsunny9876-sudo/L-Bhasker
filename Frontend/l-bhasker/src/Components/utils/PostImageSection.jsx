@@ -68,7 +68,6 @@ export default function PostImage() {
 
     async function getPostImage() {
         try {
-            console.log(postCurrent)
             let data = await postImageGet(postCurrent.postImageId)
             setPostImage(data)
         } catch (err) {

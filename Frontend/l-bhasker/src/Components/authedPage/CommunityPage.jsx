@@ -65,7 +65,6 @@ export default function CommunityPage() {
       getAllNews()
     } catch (err) {
       message.current = 'Something went wrong! Posts Not fetched'
-      console.log(err)
       setShowMessage(true)
     }
   }

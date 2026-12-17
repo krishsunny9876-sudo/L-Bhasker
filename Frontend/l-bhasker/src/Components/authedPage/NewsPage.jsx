@@ -56,7 +56,6 @@ export default function NewsPage() {
       setNewsData(data.data)
     } catch (err) {
       message.current = 'Something went wrong! News Not fetched'
-      console.log(err)
       setShowMessage(true)
     }
   }
@@ -67,7 +66,6 @@ export default function NewsPage() {
       getAllNews()
     } catch (err) {
       message.current = 'Something went wrong! News Not fetched'
-      console.log(err)
       setShowMessage(true)
     }
   }
@@ -88,7 +86,6 @@ export default function NewsPage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    console.log("Form is Pressed!")
     if (objData.title.trim()) {
       try {
         const formData = new FormData()
@@ -117,13 +114,11 @@ export default function NewsPage() {
         setOpenForm(false)
       } catch (err) {
         message.current = 'Something went wrong!'
-        console.log(err)
         setShowMessage(true)
       }
     } else {
       message.current = 'Please provide valid details!'
       setShowMessage(true)
-      console.log("Data is not there!")
     }
   }
 
@@ -175,7 +170,6 @@ export default function NewsPage() {
                     hidden
                     onChange={(e) => {
                       setImage(e.target.files[0])
-                      console.log(e.target.files[0])
                     }}
                   />
                   <div className='mb-1.5'>

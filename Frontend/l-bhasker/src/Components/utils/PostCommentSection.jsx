@@ -170,7 +170,7 @@ export default function PostComments() {
                                     <div key={obj._id}>
                                         <div className={`p-2 bg-red-50 border-2 rounded-md ${(obj.user._id === postCurrent?.user?._id) ? 'border-blue-400' : 'border-red-400'} w-[600px] max-[600px]:w-[100%]`}>
                                             <div className="flex justify-between mb-2">
-                                                <h2 className={`text-[16px] text-white rounded-md pb-0.5 pt-0 px-1 wrap-break-word ${(obj.user._id === postCurrent?.user?._id) ? 'bg-blue-600' : ((obj.user.role === 'admin') ? 'bg-green-600' : 'bg-pink-600')}`}>{obj.user.username.slice(0,16)}</h2>
+                                                <h2 className={`text-[16px] text-white rounded-md pb-0.5 pt-0 px-1 wrap-break-word ${(obj.user._id === postCurrent?.user?._id) ? 'bg-blue-600' : ((obj.user.role === 'admin') ? 'bg-green-600' : 'bg-pink-600')}`}>{obj.user.username.slice(0, 16)}</h2>
                                                 <h2 className="text-gray-700 text-[14px] max-[350px]:text-[12px]">{getDateTime(obj.createdAt)}</h2>
                                             </div>
                                             <h2 className="mt-1 wrap-break-word">{obj.desc}</h2>
