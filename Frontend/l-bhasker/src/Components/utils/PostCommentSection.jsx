@@ -33,7 +33,11 @@ export default function PostComments() {
             } else {
                 postUpdated = await postCommentDelete(postCurrent._id, commentId)
             }
-            setPostCurrent(filterDataComments(postUpdated))
+            if (postCurrent?.type === 'news') {
+                setPostCurrent(postUpdated)
+            } else {
+                setPostCurrent(filterDataComments(postUpdated))
+            }
             infoMessage('Comment Deleted!', 'green')
         } catch (err) {
             infoMessage('Something went wrong!', 'red')
@@ -56,8 +60,11 @@ export default function PostComments() {
             } else {
                 postUpdated = await postCommentEdit(postCurrent._id, commentId, desc)
             }
-
-            setPostCurrent(filterDataComments(postUpdated))
+            if (postCurrent?.type === 'news') {
+                setPostCurrent(postUpdated)
+            } else {
+                setPostCurrent(filterDataComments(postUpdated))
+            }
             setOpenForm(false)
             infoMessage('Comment Updated!', 'green')
         } catch (err) {
@@ -106,7 +113,11 @@ export default function PostComments() {
                 } else {
                     postUpdated = await postCommentAdd(postCurrent._id, commentText)
                 }
-                setPostCurrent(filterDataComments(postUpdated))
+                if (postCurrent?.type === 'news') {
+                    setPostCurrent(postUpdated)
+                } else {
+                    setPostCurrent(filterDataComments(postUpdated))
+                }
                 setCommentText(null)
                 infoMessage('Comment Added!', 'green')
             } catch (err) {
