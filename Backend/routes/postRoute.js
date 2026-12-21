@@ -22,6 +22,6 @@ router.delete('/deletePostComment/:postId/:commentId', isLoggedIn, deletePostCom
 
 router.put('/editPost/:postId', isLoggedIn, upload.single('image'), editPost);
 
-router.delete('/deletepost/:postId', isLoggedIn, deletePost);
+router.delete('/deletePost/:postId', isLoggedIn, deletePost);
 
 module.exports = router

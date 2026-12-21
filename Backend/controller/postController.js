@@ -48,7 +48,7 @@ const addPost = asyncHandler(async (req, res) => {
 
     res.status(201).json({
         message: "post added successfully",
-        post
+        data: post
     })
 })
 
