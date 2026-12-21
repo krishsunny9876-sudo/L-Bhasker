@@ -3,19 +3,24 @@ const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const path = require("path");
 require("dotenv").config();
+
 const app = express();
+
 const indexRouter = require("./routes/indexRoutes");
 const adminRouter = require("./routes/adminRoute");
 const postRouter = require("./routes/postRoute");
 const requestRegisterRouter = require("./routes/requestRegisterRoute");
-const newsRouter = require("./routes/newsRoute")
+const newsRouter = require("./routes/newsRoute");
+
 const { connectDb } = require("./config/db-connect");
+const { errorHandler } = require("./utils/handlers");
+const ApiError = require("./utils/apiError");
 
 const isProduction = process.env.NODE_ENV === "production";
 
 app.set("trust proxy", 1);
 
-// CORS only during local development
+// Development CORS
 if (!isProduction) {
     app.use(cors({
         origin: "http://localhost:5173",
@@ -23,17 +28,18 @@ if (!isProduction) {
     }));
 }
 
+// Normal middleware
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve React only in production
-if (isProduction) {
-    const frontendPath = path.join(
-        __dirname,
-        "../Frontend/l-bhasker/dist"
-    );
+const frontendPath = path.join(
+    __dirname,
+    "../Frontend/l-bhasker/dist"
+);
 
+// Serve React static files
+if (isProduction) {
     app.use(express.static(frontendPath));
 }
 
@@ -44,16 +50,14 @@ app.use("/api/request", requestRegisterRouter);
 app.use("/api/news", newsRouter);
 app.use("/api/post", postRouter);
 
-// React Router fallback (production only)
+// Handle unknown API routes
+app.use("/api", (req, res, next) => {
+    next(new ApiError(404, "route not found"));
+});
+
+// React Router fallback
 if (isProduction) {
-    const frontendPath = path.join(
-        __dirname,
-        "../Frontend/l-bhasker/dist"
-    );
-
-    app.use((req, res, next) => {
-        if (req.method !== "GET") return next();
-
+    app.get("/{*splat}", (req, res, next) => {
         res.sendFile(
             path.join(frontendPath, "index.html"),
             (err) => {
@@ -63,6 +67,10 @@ if (isProduction) {
     });
 }
 
+// Centralized error handler
+app.use(errorHandler);
+
+// Start server
 async function startServer() {
     try {
         await connectDb();

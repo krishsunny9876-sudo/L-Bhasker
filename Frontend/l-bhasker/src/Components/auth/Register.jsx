@@ -147,7 +147,7 @@ export default function Register() {
                             username: e.target.value.toLowerCase()
                           }))
                         }}
-                        value={tempData.name}
+                        value={tempData.username}
                         required
                         className='border-2 border-gray-500 bg-white rounded-[10px] p-0.5 pl-2 w-[200px]' />
                     </div>
@@ -158,7 +158,7 @@ export default function Register() {
                           email: e.target.value.toLowerCase()
                         }))
                       }}
-                      value={tempData.name}
+                      value={tempData.email}
                       required
                       className='border-2 border-gray-500 bg-white rounded-[10px] p-0.5 pl-2 w-[200px]' />
 

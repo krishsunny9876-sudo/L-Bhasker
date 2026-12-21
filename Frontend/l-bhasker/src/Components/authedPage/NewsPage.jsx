@@ -111,6 +111,7 @@ export default function NewsPage() {
         })
         setEditNewsId(null)
         setImage(null)
+        setActualImage(null)
         setOpenForm(false)
       } catch (err) {
         message.current = 'Something went wrong!'

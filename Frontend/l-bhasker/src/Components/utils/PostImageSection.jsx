@@ -56,7 +56,12 @@ export default function PostImage() {
             } else {
                 data = await postLikeToggle(postCurrent._id)
             }
-            setPostCurrent(filterDataComments(data))
+            if (postCurrent?.type === 'news') {
+                setPostCurrent(data)
+            } else {
+                setPostCurrent(filterDataComments(data))
+            }
+
             likeLimit.current = true;
             setTimeout(() => {
                 likeLimit.current = false;
@@ -76,10 +81,10 @@ export default function PostImage() {
     }
 
     useEffect(() => {
-        if (postCurrent.type === 'news') {
+        if (postCurrent?.type === 'news') {
             getNewsImage()
         }
-        if (postCurrent.type === 'post') {
+        if (postCurrent?.type === 'post') {
             getPostImage()
         }
     }, [])
